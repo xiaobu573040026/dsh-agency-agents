@@ -2,6 +2,55 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.10.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+CI 从单一 `ubuntu-latest` 改为 `matrix: [ubuntu-latest, macos-latest]`，每次 push / PR 都在 Linux 与 macOS 两个真实 runner 上跑 `npm run check`、`npm test`、`npm run test:install`。目的：补齐长期挂着的「macOS 未实测」缺口。技能内容不变。
+
+### Added
+
+- `.github/workflows/ci.yml` 增加 `strategy.matrix.os = [ubuntu-latest, macos-latest]`、`fail-fast: false`，并加 `Runtime` 步骤打印 `uname -s` 与 node 版本以留平台证据。
+  证据：本段随 commit 推送后由 GitHub Actions 在 macos-latest 实际执行；首次运行结论记入 `docs/VERIFICATION.md` 4n。
+  原因：目标长期缺口 macOS 未实测；本机仅 Windows + WSL，无法本机造出 macOS。
+  影响：每个平台独立跑门禁，任一平台失败即 CI 红。
+
+### Changed
+
+- `package.json` version 0.9.1 → 0.10.0；README 缺口表 Linux 行更新、macOS 行新增。
+  证据：`npm test` → 125 PASS（版本一致性门禁通过）。
+  原因：新增 CI 平台覆盖属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 10:38 | 目标第 12 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；CI 仅 ubuntu-latest，macOS 缺口仍挂 |
+| 2026-12-17 10:39 | CI 改 matrix 增加 macos-latest | 待本轮 push 后由 GitHub Actions 实测确认 |
+
+### 回退机制
+
+- 三件套：tag `v0.10.0`、GitHub release、附件 `dsh-agency-agents-0.10.0.tgz`。
+- 回退到 v0.9.1：`git checkout v0.9.1`（CI 恢复单平台）；技能内容相同，无需重装。
+
+### 验证
+
+```text
+npm run check         -> PASS 24 checks
+npm test              -> PASS 125 checks
+npm run test:install  -> PASS 25 checks
+CI matrix             -> ubuntu-latest + macos-latest（见本轮 VERIFICATION 4n）
+```
+
+### 已知缺口
+
+- macOS 本机交互未实测（CI runner 覆盖脚本层；本机无 macOS）。
+- 自动选角是提示词规则，已实测 5 个样本。
 ## [0.9.1] - 2026-12-17
 
 ### 这一版改变了什么行为

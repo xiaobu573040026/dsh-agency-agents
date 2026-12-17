@@ -1,4 +1,4 @@
-# 验证记录（v0.9.1 · 2026-12-17）
+# 验证记录（v0.10.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -201,6 +201,10 @@ FINAL ROLES=application-security-engineer, technical-writer | FILES=... | RISK=.
 ```
 
 结论：**模型按「多角色协作」规则选了 2 个角色（安全 + 文档），并各读对应角色文件**。
+
+## 4n. macOS CI 覆盖（待首跑确认）
+
+CI matrix 增加 `macos-latest`，每次 push 跑 check/test/test:install。首次运行的平台与结论由本轮 push 后的 GitHub Actions 结果补录于此。
 
 ## 5. 上游检查
 

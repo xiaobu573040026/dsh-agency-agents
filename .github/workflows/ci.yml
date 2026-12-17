@@ -7,12 +7,19 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # macOS 实测缺口：macos-latest runner 真实跑脚本（补齐 Windows 本机 + Linux CI 之外的第三平台）
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 20
+      - name: Runtime
+        run: echo "runner=${{ matrix.os }} node=$(node --version) platform=$(uname -s)"
       - name: Syntax gate
         run: npm run check
       - name: Content + layout + selfcheck gates

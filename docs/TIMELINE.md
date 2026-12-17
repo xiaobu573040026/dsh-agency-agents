@@ -116,6 +116,13 @@
 | 10:38 | 状态检查发现 3 处不一致 | check 5/7 脚本、description rc.2、compat checks 10≠11 |
 | 10:39 | check 改走 verify --selfcheck（自动覆盖全部 .mjs）+ 修 description + --record | check 覆盖 7 脚本；compat checks=11 |
 
+## 目标第 12 轮（2026-12-17，v0.10.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 10:38 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；CI 仅 ubuntu-latest |
+| 10:39 | CI 改 matrix 加 macos-latest | 待 CI 实测；本机无 macOS，用 runner 补缺口 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
