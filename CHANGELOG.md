@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.19.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+修复 `sync-upstream.mjs` 的 `--lock` 覆盖参数在主流程中失效的缺陷：build 调用此前未传 `--lock`，会写回仓库真实 lock；现在正确传递。技能内容不变。
+
+### Fixed
+
+- `sync-upstream.mjs` 主流程 `build.mjs` 调用补 `--lock LOCK`，与 check-only 路径一致。
+  证据：临时 lock + `--force-build` + 真实上游克隆跑主流程 → `build: OK ... agents=283`，真实 lock SHA-256 前后不变（REAL_LOCK_UNCHANGED=True），工作区仅含预期修改。
+  原因：`--lock` 覆盖此前只对 check-only 生效，主流程忽略它——用自定义 lock 时会污染仓库真实 lock。
+  影响：`--lock` 现在真正隔离，主流程测试/自定义 lock 使用安全。
+
+### Changed
+
+- `package.json` 0.18.0 → 0.19.0；README/VERIFICATION 同步。
+  证据：`npm test` → 151 PASS；`npm run test:sync` → 5 PASS；`npm run test:docs` → 9 PASS；工作区无意外变化。
+  原因：修复主流程机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:18 | 目标第 26 轮：审计 sync 主流程 | 发现 build 调用未传 --lock（半残参数） |
+| 2026-12-17 12:19 | 修复 + 实测 | 主流程 --lock 隔离，真实 lock 哈希不变 |
+
+### 回退机制
+
+- 三件套：tag `v0.19.0`、GitHub release、附件 `dsh-agency-agents-0.19.0.tgz`。
+- 回退到 v0.18.0：`git checkout v0.18.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test          -> PASS 151 checks
+npm run test:sync -> PASS 5 checks
+sync 主流程 --force-build + 临时 lock -> 真实 lock 未变（实测）
+```
+
+### 已知缺口
+
+- sync 主流程的 --lock 隔离由本机实测覆盖（CI 无上游克隆故未纳入常规门禁）。
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑。
 ## [0.18.0] - 2026-12-17
 
 ### 这一版改变了什么行为

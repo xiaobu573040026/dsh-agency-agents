@@ -72,5 +72,5 @@ if (!forceBuild && lockCommit === fetchedCommit) {
   console.log('sync: 上游无变化 (' + fetchedCommit + ')，跳过 build');
   process.exit(0);
 }
-run(process.execPath, ['scripts/build.mjs', '--upstream', upstream]);
+run(process.execPath, ['scripts/build.mjs', '--upstream', upstream, '--lock', LOCK]);
 console.log('sync: 已更新 ' + (lockCommit || 'none') + ' -> ' + fetchedCommit);

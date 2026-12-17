@@ -1,4 +1,4 @@
-# 验证记录（v0.18.0 · 2026-12-17）
+# 验证记录（v0.19.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -379,6 +379,12 @@ release: --no-push，跳过 GitHub release
 ```text
 test-docs: PASS — 9 checks（数字 7 + 链接 1 + 命令 1）
 ```
+
+## 4aa. sync 主流程 --lock 隔离（v0.19.0 · 2026-12-17）
+
+`sync-upstream.mjs` 的 `--lock` 覆盖参数此前是半残的：check-only 路径用它，但主流程第 75 行调 build 时没传，会写回仓库真实 lock。修复为把 LOCK 传给 build：`run(node, ['scripts/build.mjs', '--upstream', upstream, '--lock', LOCK])`。
+
+实测：临时 lock + `--force-build` + 真实上游克隆跑主流程，构建成功（`build: OK ... 283 agents`），真实 `upstream.lock.json` 哈希前后不变（REAL_LOCK_UNCHANGED=True），工作区无意外 diff。
 
 ## 5. 上游检查
 
