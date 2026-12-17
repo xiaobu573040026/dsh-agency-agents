@@ -2,6 +2,49 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.25.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：收尾 v0.25.0 闭环后的文档一致性——VERIFICATION 旧段落的「未实测」表述加闭环指针，README 缺口表补「自动选角反向测试 ✅ 已实测」。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md`：v0.1.x 时点的「macOS 仍未实测」加注「后经 CI macos-latest 实测通过（见 4n）」；4o 的「模型行为未实测」加「后续已闭环（见 4as）」。
+  证据：4as 记录了 v0.25.0 两条反向测试通过（ROLE=NONE/SKILL=NONE；routing→grep index→orgscript-engineer）。
+  原因：旧段落是当时时点记录，但读者可能误当作当前缺口。
+  影响：文档现状与实测一致，不留误导。
+- `README.md` 诚实缺口表新增「自动选角反向测试 ✅ 已实测」行；package 0.25.0 → 0.25.1；VERIFICATION 标题同步。
+  证据：`npm test` → 153 PASS；`npm run test:docs` → 11 PASS。
+  原因：PATCH，文档一致性修复。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 15:44 | 第 45 轮状态检查 | 上游 dca2ec4（一次网络失败重试）；CI success；网关仍可服务 |
+| 2026-12-17 15:45 | 文档一致性审查 | 发现旧「未实测」表述；加闭环指针 + README 缺口行 |
+
+### 回退机制
+
+- 三件套：tag `v0.25.1`、GitHub release、附件 `dsh-agency-agents-0.25.1.tgz`。
+- 回退到 v0.25.0：`git checkout v0.25.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test -> PASS 153 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- dsh 桌面客户端 GUI 交互未实测（本机无自动化接口）。
 ## [0.25.0] - 2026-12-17
 
 ### 这一版改变了什么行为

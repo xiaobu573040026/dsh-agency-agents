@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.25.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.25.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-153-brightgreen)](docs/VERIFICATION.md)
@@ -139,6 +139,7 @@ npm run test:docs        # 文档可信度门禁：数字/链接/npm 命令/work
 | 角色内容质量 | ⚠️ 未审校 | 283 个角色原文照搬上游，个别内容有拼装痕迹（如 frontend-developer 混入 Editor Integration 段落），当参考可以，当权威不行。 |
 | 无 UI / 无插件 | ✅ 有意 | 本仓库是纯技能包，不做插件；做浏览/安装 UI 是另一个项目。 |
 | macOS | ✅ 脚本层已实测 | CI `macos-latest` runner（macOS 26 arm64 / Darwin / Node 20.20.2）：check 24 + test 125 + test:install 25 全 PASS，job success（见 `docs/VERIFICATION.md` 4n）。桌面客户端交互未实测。 |
+| 自动选角反向测试 | ✅ 已实测 | headless：纯闲聊 → `ROLE=NONE \| SKILL=NONE`（不选角）；`orgscript` 冷门需求 → `routing.md` 未命中 → `grep index.md` → 读 `orgscript-engineer.md`（路由回退）——见 `docs/VERIFICATION.md` 4as。 |
 
 ## 📄 许可
 
@@ -146,4 +147,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.25.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.25.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

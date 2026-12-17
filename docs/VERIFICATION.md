@@ -1,4 +1,4 @@
-# 验证记录（v0.25.0 · 2026-12-17）
+# 验证记录（v0.25.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -84,7 +84,7 @@ $ node scripts/build.mjs --upstream .../work/tmp/agency-agents --out /tmp/agency
   -> build: OK  divisions=18 agents=283 strategyFiles=17
 ```
 
-macOS 仍未实测。
+（此处为 v0.1.x 时点状态；macOS 脚本层后经 CI `macos-latest` 实测通过，见 4n。）
 
 ## 4d. DSH 版本与机制检查
 
@@ -233,7 +233,9 @@ dsh: QUOTA: 429 {"code":6004, "gateway_hint":"model_quota: 2 account(s) hit this
 npm test -> verify: PASS — 130 checks（原 125 + 5）
 ```
 
-诚实标签：这两条规则的**模型行为**为「未实测（配额阻断）」，**文本存在性**为「已通过门禁」。配额重置后可补跑反向 headless 测试。
+诚实标签（当时）：这两条规则的**模型行为**为「未实测（配额阻断）」，**文本存在性**为「已通过门禁」。
+
+> **后续已闭环**：v0.25.0 网关恢复后补跑两条 headless 反向测试均通过（不选角 `ROLE=NONE | SKILL=NONE`；路由回退 `routing.md → grep index.md → orgscript-engineer.md`），见 4as。
 
 ## 4p. check-dsh 工具自身回归测试（v0.11.1 · 2026-12-17）
 
