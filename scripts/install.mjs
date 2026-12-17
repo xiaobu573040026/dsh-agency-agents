@@ -3,6 +3,7 @@
 // 用法：
 //   node scripts/install.mjs --scope user|project [--dest <skillsDir>] [--dry-run]
 //   node scripts/install.mjs --uninstall [--scope user|project]
+// 技能目录优先级：--dest > DSH_SKILLS_DIR（环境变量）> scope 默认（project: <cwd>/.dsh/skills；user: ${DSH_HOME:-~/.dsh}/skills）
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -23,6 +24,7 @@ const uninstall = has('--uninstall');
 
 let skillsDir = argValue('--dest', '');
 if (skillsDir) skillsDir = resolve(skillsDir);
+else if (process.env.DSH_SKILLS_DIR) skillsDir = resolve(process.env.DSH_SKILLS_DIR);
 else if (scope === 'project') skillsDir = join(process.cwd(), '.dsh', 'skills');
 else skillsDir = join(process.env.DSH_HOME || join(os.homedir(), '.dsh'), 'skills');
 const dest = join(skillsDir, SKILL_NAME);

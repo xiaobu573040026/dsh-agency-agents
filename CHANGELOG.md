@@ -2,6 +2,74 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.4.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+`install.mjs` 新增 `DSH_SKILLS_DIR` 环境变量支持：设置后直接安装到该目录，优先于 `--scope` 默认与 `DSH_HOME`（`--dest` 仍最优先），与上游 `install.sh` 的约定一致。技能内容不变。
+
+### Added
+
+- `install.mjs` 读取 `DSH_SKILLS_DIR`。
+  证据：`node scripts/test-install.mjs` → `test-install: PASS — 25 checks`（新增 3 项：DSH_SKILLS_DIR 安装、优先于 DSH_HOME、references 完整）。
+  原因：上游 `install.sh` 用 `DSH_SKILLS_DIR` 覆盖 `DSH_HOME`；此前本仓库只支持 `--dest` / `--scope`，与上游约定不一致。
+  影响：`--dest` > `DSH_SKILLS_DIR` > scope 默认；不设该变量时行为不变。
+
+### Changed
+
+- `package.json` version 0.3.0 → 0.4.0；README 配置表、测试现状表（25 项）、开发命令（7 个脚本）同步。
+  证据：`npm test` → `verify: PASS — 115 checks`。
+  原因：新增环境变量属于 MINOR。
+  影响：旧安装不受影响。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:44 | 目标第 5 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；check:dsh 10 PASS；verify 115 |
+| 2026-12-17 09:45 | 尝试读取 DSH 安装目录核对技能加载源码 | 目录在文件系统视图中不可见（existsSync=false）；改由可执行证据确认，记录到 VERIFICATION 4g |
+| 2026-12-17 09:46 | install.mjs 加 DSH_SKILLS_DIR 支持 | test:install 25 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.4.0`、GitHub release、附件 `dsh-agency-agents-0.4.0.tgz`。
+- 回退到 v0.3.0：`git checkout v0.3.0 && node scripts/install.mjs --scope user`；技能内容相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 115 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 10 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 用户手输 `/agency-roster` 未单独逐字验证（headless 自动加载已实测，见 VERIFICATION 4b）。
+- DSH 本体源码不可读，技能加载机制只能由可执行证据间接确认（见 VERIFICATION 4g）。
 ## [0.3.0] - 2026-12-17
 
 ### 这一版改变了什么行为

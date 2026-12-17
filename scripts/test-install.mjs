@@ -91,6 +91,13 @@ try {
   r = run(['--scope', 'user'], { env: { DSH_HOME: home } });
   check('DSH_HOME 安装 exit 0', r.status === 0, r.status);
   check('DSH_HOME/skills/agency-roster 存在', existsSync(join(home, 'skills', 'agency-roster', 'SKILL.md')));
+
+  // 8. DSH_SKILLS_DIR 覆盖 DSH_HOME（与上游 install.sh 约定一致）
+  const override = join(tmp, 'override-skills');
+  r = run(['--scope', 'user'], { env: { DSH_HOME: join(tmp, 'unused-home'), DSH_SKILLS_DIR: override } });
+  check('DSH_SKILLS_DIR 安装 exit 0', r.status === 0, r.status);
+  check('DSH_SKILLS_DIR 优先于 DSH_HOME', existsSync(join(override, 'agency-roster', 'SKILL.md')) && !existsSync(join(tmp, 'unused-home', 'skills', 'agency-roster')));
+  check('DSH_SKILLS_DIR 下 references 完整', countFiles(join(override, 'agency-roster', 'references', 'agents')) === 283);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

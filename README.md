@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.4.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-107-brightgreen)](docs/VERIFICATION.md)
@@ -77,13 +77,14 @@ node scripts/install.mjs --scope user --dry-run   # 只看计划
 node scripts/install.mjs --scope project     # -> <cwd>/.dsh/skills/agency-roster/
 ```
 
-`DSH_HOME` 环境变量可改用户级技能根目录；`--dest <dir>` 直接指定。安装是幂等的（目录哈希相同则跳过）。
+`DSH_HOME` 环境变量可改用户级技能根目录；`DSH_SKILLS_DIR` 直接指定技能目录（优先于 scope 默认，与上游 install.sh 约定一致）；`--dest <dir>` 最优先。安装是幂等的（目录哈希相同则跳过）。
 
 ## ⚙️ 配置
 
 | 变量 / 参数 | 作用 | 默认 |
 |---|---|---|
 | `DSH_HOME` | 用户级 DSH 根目录 | `~/.dsh` |
+| `DSH_SKILLS_DIR` | 直接指定技能目录（优先于 scope 默认） | — |
 | `AGENCY_UPSTREAM` | 上游克隆位置 | `.upstream/agency-agents` |
 | `--dest <dir>` | 直接指定技能目录 | — |
 | `--scope user\|project` | 用户级 / 项目级 | `user` |
@@ -92,7 +93,7 @@ node scripts/install.mjs --scope project     # -> <cwd>/.dsh/skills/agency-roste
 
 ```bash
 npm run build            # 从 .upstream/agency-agents 重新生成 skills/ 与 upstream.lock.json
-npm run check            # 语法门禁（5 个脚本 node --check）
+npm run check            # 语法门禁（7 个脚本 node --check）
 npm test                 # 内容 + 布局 + 供应链门禁
 npm run check:layout     # 只跑 DSH 布局门禁
 npm run selfcheck        # 只跑供应链门禁
@@ -112,7 +113,7 @@ npm run test:install     # install.mjs 行为回归（临时目录，22 项）
 | 布局 | `npm run check:layout` | ✅ 6 项（唯一 SKILL.md、kebab-case、链接不越界） |
 | 供应链 | `npm run selfcheck` | ✅ 21 项（0 依赖、无安装脚本、仅 node: import） |
 | DSH 兼容 | `npm run check:dsh` | ✅ 10 项 · DSH 0.3.0-rc.3（版本、布局、18 索引、283 角色、与 lock 一致） |
-| 安装行为 | `npm run test:install` | ✅ 22 项（dry-run、首次安装、幂等、改动备份、卸载、project scope、DSH_HOME） |
+| 安装行为 | `npm run test:install` | ✅ 25 项（dry-run、首次安装、幂等、改动备份、卸载、project scope、DSH_HOME、DSH_SKILLS_DIR） |
 
 完整输出见 `docs/VERIFICATION.md`。
 
@@ -132,4 +133,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.3.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.4.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

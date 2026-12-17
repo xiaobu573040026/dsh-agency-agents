@@ -1,4 +1,4 @@
-# 验证记录（v0.3.0 · 2026-12-17）
+# 验证记录（v0.4.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -103,7 +103,7 @@ check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
 
 ## 4f. 安装脚本行为回归（v0.3.0 新增）
 
-`node scripts/test-install.mjs` → `test-install: PASS — 22 checks`（临时目录，不碰真实 `~/.dsh/skills`）：
+`node scripts/test-install.mjs` → `test-install: PASS — 25 checks`（临时目录，不碰真实 `~/.dsh/skills`）：
 
 - dry-run 不写盘、报告 files=320
 - 首次安装：SKILL.md 存在、283 角色文件、输出 OK
@@ -112,6 +112,12 @@ check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
 - 卸载 / 重复卸载
 - `--scope project` → `<cwd>/.dsh/skills/agency-roster`
 - `DSH_HOME` 决定 user scope 默认目录
+- `DSH_SKILLS_DIR` 优先于 `DSH_HOME`（与上游 install.sh 约定一致）
+
+## 4g. DSH 安装目录读取情况（2026-12-17）
+
+- 本机 `where dsh` 指向 `%LOCALAPPDATA%\Programs\DeepSeekRuntime\resources\runtime\cli\bin\dsh.cmd`，但该目录在当前进程的文件系统视图中不存在（`Test-Path` / `fs.existsSync` 均为 false），因此无法读取 DSH 本体源码核对技能加载实现。
+- 机制兼容性改由可执行证据确认：`dsh --version`（0.3.0-rc.3）、`check:dsh` 10 项、headless 全新会话端到端（4b）、热加载（4）。
 
 ## 5. 上游检查
 
