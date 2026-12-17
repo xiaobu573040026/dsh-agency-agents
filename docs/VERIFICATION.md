@@ -1,4 +1,4 @@
-# 验证记录（v0.8.0 · 2026-12-17）
+# 验证记录（v0.9.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -186,6 +186,21 @@ FINAL ROLE=technical-writer | HOW=references/routing.md（经 index.md 定位）
 ```
 
 结论：**模型按新规则先读路由表，再用扁平索引定位，选到 `technical-writer`**。
+
+## 4m. 多角色协作（headless 实测 · 2026-12-17）
+
+任务文本不提角色名、不提技能名：「给这个接口做安全审计并补 API 文档：`function getUser(req){ return db.query("SELECT * FROM users WHERE id=" + req.query.id) }`。只输出一行：ROLES=... | FILES=... | RISK=...」
+
+```text
+CALL skill {"name":"agency-roster"}
+CALL read {"file_path":".../references/routing.md"}
+CALL grep {"path":".../references/index.md","pattern":"api|security|audit|documentation|threat"}
+CALL read {"file_path":".../references/agents/security/application-security-engineer.md"}
+CALL read {"file_path":".../references/agents/engineering/technical-writer.md"}
+FINAL ROLES=application-security-engineer, technical-writer | FILES=... | RISK=...
+```
+
+结论：**模型按「多角色协作」规则选了 2 个角色（安全 + 文档），并各读对应角色文件**。
 
 ## 5. 上游检查
 

@@ -46,6 +46,16 @@ description: "Agency Agents DSH 角色库：283 个专业角色、18 个部门�
 
 不选角：纯闲聊、单步事实问答、用户明确说不需要角色。
 
+## 多角色协作
+
+任务跨部门时最多选 2 个角色（如 `backend-architect` + `security-architect`）：
+
+1. 先读主角色（任务主目标所属部门）。
+2. 再读副角色（约束/审查方，如安全、测试、文档）。
+3. 回复开头一行标注：`（使用 agency-roster：<主 slug> + <副 slug>）`。
+4. 需要隔离上下文或并行时，把角色文件整段作为 `subagent` 的 `prompt`。
+5. 交接模板见 `references/strategy/coordination/handoff-templates.md`，完整流水线见 `references/strategy/playbooks/`。
+
 注意：`references/strategy/` 中出现的 `engineering/xxx.md` 这类路径是上游原始路径；对应文件在 `references/agents/<division>/<slug>.md`（slug 以这里的索引为准）。
 
 ## 部门索引（18）

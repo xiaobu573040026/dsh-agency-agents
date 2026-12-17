@@ -2,6 +2,62 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.9.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+`SKILL.md` 新增「多角色协作」规则（跨部门任务最多选 2 个角色：主角色 + 副角色，标注方式、subagent 隔离、交接模板指引）；`check-dsh` 报告新增技能体积指标（`descriptionChars`、`referenceFiles`、`referenceBytes`）。
+
+### Added
+
+- `SKILL.md`「多角色协作」段：最多 2 个角色、主/副角色读序、`（使用 agency-roster：<主> + <副>）` 标注、subagent 隔离、`references/strategy/coordination/handoff-templates.md` 与 `references/strategy/playbooks/` 指引。
+  证据：headless 实测：安全审计 + API 文档任务 → 读 routing.md → grep index.md → 读 `application-security-engineer.md` + `technical-writer.md` → `ROLES=application-security-engineer, technical-writer`（VERIFICATION 4m）。
+  原因：上一版规则只覆盖单角色；跨部门任务需要明确角色组合上限与顺序。
+  影响：跨部门任务有明确的选角上限与读序。
+- `check-dsh.mjs` 报告新增 `descriptionChars`、`referenceFiles`、`referenceBytes`（当前 228 字符 / 321 文件 / 4,480,690 字节），用于记录技能目录与体积基线。
+  证据：`node scripts/check-dsh.mjs` 输出包含上述字段。
+  原因：长期兼容需要可对比的 catalog 占用基线。
+  影响：仅报告字段，不改变检查项数（仍 11 项）。
+
+### Changed
+
+- `package.json` version 0.8.0 → 0.9.0；README 新增多角色协作说明。
+  证据：`npm test` → `verify: PASS — 125 checks`。
+  原因：技能内容变化属于 MINOR。
+  影响：已安装用户需重装才能拿到新 SKILL.md。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 10:30 | 目标第 9 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；verify 125；test:install 25；check:dsh 11 PASS |
+| 2026-12-17 10:31 | SKILL.md 加多角色协作段；check-dsh 加体积指标 | 重建成功；verify 125 PASS；descriptionChars=228、referenceFiles=321、referenceBytes=4480690 |
+| 2026-12-17 10:33 | headless 多角色实测 | 读 routing.md → grep index.md → 读 2 个角色 → ROLES=application-security-engineer, technical-writer |
+
+### 回退机制
+
+- 三件套：tag `v0.9.0`、GitHub release、附件 `dsh-agency-agents-0.9.0.tgz`。
+- 回退到 v0.8.0：`git checkout v0.8.0 && node scripts/install.mjs --scope user`。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 125 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 自动选角是提示词规则，已实测 5 个样本（code-reviewer、application-security-engineer、technical-writer、多角色组合）。
+- routing.json 需随上游 slug 变化维护（verify 会拦截失效 slug）。
 ## [0.8.0] - 2026-12-17
 
 ### 这一版改变了什么行为

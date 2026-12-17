@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-125-brightgreen)](docs/VERIFICATION.md)
@@ -68,6 +68,8 @@ skills/agency-roster/
 模型会先读部门索引，再 `read` 对应角色文件；需要隔离上下文时，把角色文件整段作为 `subagent` 的 prompt。
 
 **自动选角**：用户没点名角色时，`SKILL.md` 的「自动选角」规则会让模型先看 `references/routing.md`（37 条常见任务 → 候选 slug 路由表），没命中再 `grep` `references/index.md`（283 行扁平索引：slug / 角色 / 部门 / 摘要 / 文件），然后 `read` 对应角色文件，并在回复开头标注 `（使用 agency-roster：<slug>）`。已实测：不点名角色的新会话里，模型自动加载 `agency-roster` → 读路由表 → 选 `technical-writer`（见 `docs/VERIFICATION.md` 4l）。
+
+**多角色协作**：跨部门任务最多选 2 个角色（主角色 + 副角色）；需要隔离时把角色文件整段作为 `subagent` 的 prompt。已实测：安全审计 + API 文档任务选了 `application-security-engineer` + `technical-writer` 并各读对应文件（见 `docs/VERIFICATION.md` 4m）。
 
 ## 📥 安装
 
@@ -136,4 +138,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.8.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.9.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

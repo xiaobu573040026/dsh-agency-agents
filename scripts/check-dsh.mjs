@@ -102,6 +102,9 @@ check('已安装角色数与 lock 一致', agentFiles === lockAgents && lockAgen
 const nested = walk(SKILL_DIR).filter((f) => f.endsWith('SKILL.md') && resolve(dirname(f)) !== resolve(SKILL_DIR));
 check('技能目录无嵌套 SKILL.md', nested.length === 0, nested.length);
 
+const allFiles = existsSync(SKILL_DIR) ? walk(SKILL_DIR) : [];
+const referenceFiles = allFiles.filter((f) => f.startsWith(join(SKILL_DIR, 'references'))).length;
+const referenceBytes = allFiles.reduce((n, f) => n + statSync(f).size, 0);
 const failed = checks.filter((c) => !c.ok);
 const report = {
   checkedAt: new Date().toISOString(),
@@ -112,6 +115,9 @@ const report = {
   installed: existsSync(SKILL_MD),
   divisions: divisionFiles,
   agents: agentFiles,
+  descriptionChars: meta.description ? meta.description.length : 0,
+  referenceFiles,
+  referenceBytes,
   checks: checks.length,
   failed: failed.length,
 };
