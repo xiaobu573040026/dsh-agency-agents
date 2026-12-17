@@ -1,4 +1,4 @@
-# 验证记录（v0.23.0 · 2026-12-17）
+# 验证记录（v0.23.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -533,6 +533,18 @@ test-docs: PASS — 11 checks（自动抓到 README 检查数 152→153 漂移�
 ```
 
 技能内容变更（SKILL.md），已安装用户需重装。
+
+## 4ap. 网关子池与限流实况复核（v0.23.1 · 2026-12-17）
+
+复探网关（`/v1/status` 经 `WORKBUDDY_GLOBAL_API_KEY`）：
+
+```text
+accounts=20 healthy=20；limited models = deepseek-v4.1-flash(until 12-18 09:26:39), hy4flash-free(until ~18:50-19:26)
+换 cn:minimax-m4（未在 limited 列表）跑 headless -> 503 no_healthy_account
+  no_pick total=18 healthy=0 reserve=0 floor=18
+```
+
+新发现：`/status` 的 20 个 healthy 账号与 headless 实际使用的子池不是同一个——headless 子池 `no_pick total=18 healthy=0`（floor=18 顶满，无可用账号）。因此换「未被限流」的模型也无效；补跑前提仍是 **deepseek-v4.1-flash 限流 12-18 09:26 重置**（届时该子池应有健康账号）。已多机制实测，按 D3 停止重试。
 
 ## 5. 上游检查
 

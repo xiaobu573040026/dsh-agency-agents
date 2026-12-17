@@ -2,6 +2,51 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.23.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：复探网关并与限流实况对照，发现 `/status` 的 20 个 healthy 账号与 headless 实际用的子池不是同一个（子池 `no_pick total=18 healthy=0`）。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4ap：`/v1/status` 20 healthy；limited models 仅 `deepseek-v4.1-flash`(until 12-18 09:26:39) 与 `hy4flash-free`；换 `cn:minimax-m4` 未被限流却仍 503 `no_healthy_account`（`no_pick total=18 healthy=0 reserve=0 floor=18`）。
+  证据：`/v1/status` 输出 + headless 探测 final.reason.error。
+  原因：上轮把 20 healthy 误当作 headless 可用；本轮发现子池隔离（18 账号全不健康、floor=18 顶满）。
+  影响：补跑前提仍为 flash 限流 12-18 09:26 重置；换模型对子池无效的结论被再次证实。
+- `package.json` 0.23.0 → 0.23.1；README/VERIFICATION 同步。
+  证据：工作区干净；上游 dca2ec4 未变；10 套门禁全绿。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 15:07 | 接手 Round 39 未提交改动 | 8 文件待提交，门禁绿；提交并发布 v0.23.0 |
+| 2026-12-17 15:08 | 复探网关 | /status 20 healthy；flash 仍限流 12-18 09:26 |
+| 2026-12-17 15:09 | 换 cn:minimax-m4 | 503 no_healthy_account；子池 18 全不健康（floor=18） |
+
+### 回退机制
+
+- 三件套：tag `v0.23.1`、GitHub release、附件 `dsh-agency-agents-0.23.1.tgz`。
+- 回退到 v0.23.0：`git checkout v0.23.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test -> PASS 153 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 deepseek-v4.1-flash 限流 12-18 09:26 重置（headless 子池 no_pick 18 全不健康）后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.23.0] - 2026-12-17
 
 ### 这一版改变了什么行为
