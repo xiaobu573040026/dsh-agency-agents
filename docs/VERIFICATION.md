@@ -248,7 +248,7 @@ rank100（project .dsh/skills）-> effectiveRoot=100，shadowed=200,400,500
 新 DSH 版本 9.9.9-test -> exit 2 + NEW_DSH_VERSION 提示
 ```
 
-同时修复：① `check-dsh.mjs` 的 rank 500 路径原写死 `os.homedir()`，新增 `--agents-home <dir>` 使其可隔离测试；② 测试用 fake dsh（Windows `dsh.cmd` / POSIX `dsh` 文件）始终注入 PATH，因为 CI runner 不安装 DSH。证据：本机 Windows 13 PASS；WSL2 Ubuntu + Node 24.16.0 13 PASS；CI run 49964686818 因缺 dsh 失败 9 项，修复后复跑待确认。
+同时修复：① `check-dsh.mjs` 的 rank 500 路径原写死 `os.homedir()`，新增 `--agents-home <dir>` 使其可隔离测试；② 测试用 fake dsh（Windows `dsh.cmd` / POSIX `dsh` 文件）始终注入 PATH，因为 CI runner 不安装 DSH。证据：本机 Windows 13 PASS；WSL2 Ubuntu + Node 24.16.0 13 PASS；CI run 49964686818 因缺 dsh 失败 9 项，修复后 run 49965164369 的 ubuntu-latest 与 macos-latest 双平台均 success（`check-dsh behavior tests` 步骤通过）。
 
 ## 5. 上游检查
 
