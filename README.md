@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-107-brightgreen)](docs/VERIFICATION.md)
@@ -66,6 +66,8 @@ skills/agency-roster/
 ```
 
 模型会先读部门索引，再 `read` 对应角色文件；需要隔离上下文时，把角色文件整段作为 `subagent` 的 prompt。
+
+**自动选角**：用户没点名角色时，`SKILL.md` 的「自动选角」规则会让模型按任务 → 部门表自己选 1–2 个角色，并在回复开头标注 `（使用 agency-roster：<slug>）`。已实测：不点名角色的新会话里，模型自动加载 `agency-roster` → grep 部门索引 → 选 `code-reviewer`（见 `docs/VERIFICATION.md` 4j）。
 
 ## 📥 安装
 
@@ -134,4 +136,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.5.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.6.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

@@ -2,6 +2,76 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.6.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+`SKILL.md` 新增「自动选角」规则（任务 → 部门表 + 4 步选角流程 + 不选角情形）；技能 description 扩写为「当任务需要某领域专家视角…用户没点名角色时按自动选角规则自己选」。模型在相关任务里会自己加载技能并选角色，不需要用户输入 `/agency-roster` 或角色名。
+
+### Added
+
+- `SKILL.md`「自动选角（用户没点名角色时）」段：任务→部门表（engineering / security / design / marketing / testing / product / project-management / finance / sales / game-development / academic / research / specialized）、4 步流程、回复开头标注 `（使用 agency-roster：<slug>）`、不选角情形（闲聊/单步问答/用户说不需要）。
+  证据：`node scripts/build.mjs` 重建后 SKILL.md 含该段；`npm test` → 115 PASS。
+  原因：用户问「技能无法做到自己根据会话选择角色吗」；原 SKILL.md 只有部门表，没有「未点名时怎么选」的规则。
+  影响：模型有明确的选角依据，不再靠猜部门名。
+- 技能 description 扩写：增加「当任务需要某领域专家视角」「用户没点名角色时按 SKILL.md 的自动选角规则自己选」。
+  证据：本会话安装后 catalog 中 `agency-roster` 描述已更新（见会话 system 提示）。
+  原因：原 description 只覆盖「用户点名角色 / 要求以专家角色工作」，对「用户没说角色但任务需要专家」触发不够。
+
+### Changed
+
+- `package.json` version 0.5.0 → 0.6.0；README 新增「自动选角」说明。
+  证据：`npm test` → `verify: PASS — 115 checks`。
+  原因：技能内容/行为变化属于 MINOR。
+  影响：已安装用户需重装（`node scripts/install.mjs --scope user`）才能拿到新 SKILL.md。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:49 | 用户问：技能无法自己根据会话选角色吗 | 检查 SKILL.md：只有部门表，没有未点名时的选角规则 |
+| 2026-12-17 09:50 | 在 build.mjs 加「自动选角」段并扩写 description | 重建成功；verify 115 PASS |
+| 2026-12-17 09:51 | 安装到用户级 + headless 自动选角实测 | 不点名角色：模型自动 skill(agency-roster) → grep engineering 索引 → ROLE=code-reviewer |
+
+### 回退机制
+
+- 三件套：tag `v0.6.0`、GitHub release、附件 `dsh-agency-agents-0.6.0.tgz`。
+- 回退到 v0.5.0：`git checkout v0.5.0 && node scripts/install.mjs --scope user`；旧版 SKILL.md 无自动选角段。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 115 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 自动选角是提示词规则，不保证模型每次都对；已实测 1 个样本（code-reviewer）。
 ## [0.5.0] - 2026-12-17
 
 ### 这一版改变了什么行为

@@ -1,4 +1,4 @@
-# 验证记录（v0.5.0 · 2026-12-17）
+# 验证记录（v0.6.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -147,6 +147,18 @@ shadowedRoots: [ rank 400 (user, ~/.dsh/skills) ]
 ```
 
 结论：同一技能同时装在项目级与用户级时，工具能指出生效的是项目级（rank 100）并列出被覆盖的用户级；与 4h 的 headless 实测一致。
+
+## 4j. 自动选角（headless 实测 · 2026-12-17）
+
+任务文本不提角色名、不提技能名：「请审查这段 Python 代码的性能问题并给出改写建议：`for i in range(len(lst)): if lst[i] in target: result.append(i)`。只输出一行：ROLE=<你选的角色 slug> | WHY=... | FIX=...」
+
+```text
+CALL skill {"name":"agency-roster"}
+CALL grep {"path":"~/.dsh/skills/agency-roster/references/divisions/engineering.md","pattern":"Python|perf|python"}
+FINAL ROLE=code-reviewer | WHY=... | FIX=...
+```
+
+结论：**用户没点名角色时，模型自动加载 `agency-roster`（description 触发）→ 查部门索引 → 自己选出 `code-reviewer`**。
 
 ## 5. 上游检查
 

@@ -163,7 +163,7 @@ writeFileSync(join(OUT, 'references', 'upstream-divisions.json'), JSON.stringify
 const commit = gitOrEmpty(['rev-parse', 'HEAD']);
 const commitDate = gitOrEmpty(['log', '-1', '--format=%cI']);
 
-const DESC = 'Agency Agents DSH 角色库：' + agents.length + ' 个专业角色、' + divisionEntries.length + ' 个部门（工程、安全、设计、营销、产品、测试、游戏等）。用户点名角色（如 frontend-developer、security-architect）、要求以专家角色工作，或需要角色清单/工作流时加载。SKILL.md 只是索引，角色正文在 references/agents/<division>/<slug>.md，按需 read。';
+const DESC = 'Agency Agents DSH 角色库：' + agents.length + ' 个专业角色、' + divisionEntries.length + ' 个部门（工程、安全、设计、营销、产品、测试、游戏等）。当任务需要某领域专家视角、用户点名角色（如 frontend-developer）、要求以专家角色工作，或需要角色清单/工作流时加载。用户没点名角色时按 SKILL.md 的「自动选角」规则自己选；SKILL.md 只是索引，角色正文在 references/agents/<division>/<slug>.md，按需 read。';
 
 const lines = [];
 lines.push('---');
@@ -187,6 +187,32 @@ lines.push('1. 用户点名角色（如 `frontend-developer`、`security-archite
 lines.push('2. 用 `read` 读 `references/agents/<division>/<slug>.md`（相对本技能目录）。一次只读需要的 1–2 个角色，单个文件 1–35 KB。');
 lines.push('3. 把该角色文件的内容作为当前工作的角色指令；需要隔离上下文时，把它整段作为 `subagent` 的 `prompt`。');
 lines.push('4. 用户也可以用 `/agency-roster` 直接加载本索引。');
+lines.push('');
+lines.push('## 自动选角（用户没点名角色时）');
+lines.push('');
+lines.push('模型自己判断并选角，不需要用户输入 `/agency-roster` 或角色名：');
+lines.push('');
+lines.push('1. 按「任务 → 部门」表找候选部门（表只是起点；不确定时打开 1–2 个候选部门的索引看摘要）。');
+lines.push('2. 在部门索引里挑 1–2 个摘要与任务最接近的角色。');
+lines.push('3. `read` 对应角色文件，把其中的工作方式、检查清单当作当前任务的补充要求。');
+lines.push('4. 在回复开头写一行 `（使用 agency-roster：<slug>）`，让用户知道用了哪个角色。');
+lines.push('');
+lines.push('| 任务 | 先看部门 |');
+lines.push('|---|---|');
+lines.push('| 写/改前端、后端、API、数据库、运维、云 | `engineering` |');
+lines.push('| 安全审计、威胁建模、合规、渗透测试 | `security` |');
+lines.push('| UI/UX、品牌、视觉、设计系统 | `design` |');
+lines.push('| 文案、SEO、增长、内容、社媒 | `marketing` |');
+lines.push('| 测试用例、QA、无障碍、证据收集 | `testing` |');
+lines.push('| 产品需求、用户研究、优先级 | `product` |');
+lines.push('| 项目计划、会议、Jira、实验跟踪 | `project-management` |');
+lines.push('| 财务、记账、FP&A | `finance` |');
+lines.push('| 销售、客户、续约 | `sales` |');
+lines.push('| 游戏、Unity/Unreal/Godot/Roblox | `game-development` |');
+lines.push('| 数据分析、研究、学术 | `academic` / `research` |');
+lines.push('| 不确定 | 先看 `specialized` |');
+lines.push('');
+lines.push('不选角：纯闲聊、单步事实问答、用户明确说不需要角色。');
 lines.push('');
 lines.push('注意：`references/strategy/` 中出现的 `engineering/xxx.md` 这类路径是上游原始路径；对应文件在 `references/agents/<division>/<slug>.md`（slug 以这里的索引为准）。');
 lines.push('');

@@ -70,6 +70,14 @@
 | 09:46 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；check:dsh 10 PASS；verify 115；test:install 25 |
 | 09:47 | check-dsh 加多根扫描 | 11 checks PASS；项目级 effectiveRoot rank 100 / shadowed rank 400 |
 
+## 目标第 8 轮（2026-12-17，v0.6.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:49 | 用户问：技能无法自己根据会话选角色吗 | SKILL.md 只有部门表，无未点名时的选角规则 |
+| 09:50 | build.mjs 加「自动选角」段 + description 扩写 | 重建成功；verify 115 PASS |
+| 09:51 | headless 自动选角实测 | 不点名角色：自动 skill(agency-roster) → grep engineering → ROLE=code-reviewer |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
