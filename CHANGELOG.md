@@ -2,6 +2,72 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.4.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无对外行为变化：仅补充验证记录（项目级安装优先级实测）。技能内容、脚本行为不变。
+
+### Added
+
+- `docs/VERIFICATION.md` 4h：项目级安装（`--scope project`）在 headless 新会话中被 DSH 优先加载（`<项目>/.dsh/skills/agency-roster`，rank 100 覆盖用户级 rank 400）。
+  证据：headless 事件 `skill(agency-roster)` → base directory 为项目目录 → `grep references/divisions/design.md` → `final: BASE=<项目>\.dsh\skills\agency-roster | SLUG=brand-guardian`。
+  原因：v0.4.0 只测了用户级安装；项目级安装的优先级此前没有实测。
+  影响：README 缺口表新增「项目级安装优先级 ✅ 已实测」。
+
+### Changed
+
+- `package.json` version 0.4.0 → 0.4.1；README 版本同步。
+  证据：`npm test` → `verify: PASS — 115 checks`。
+  原因：仅文档/验证变化，PATCH。
+  影响：旧安装不受影响。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:47 | 目标第 6 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；check:dsh 10 PASS；verify 115；test:install 25 |
+| 2026-12-17 09:48 | 项目级安装 + headless 端到端 | base directory 为项目 `.dsh/skills/agency-roster`；SLUG=brand-guardian |
+
+### 回退机制
+
+- 三件套：tag `v0.4.1`、GitHub release、附件 `dsh-agency-agents-0.4.1.tgz`。
+- 回退到 v0.4.0：`git checkout v0.4.0 && node scripts/install.mjs --scope user`；技能内容相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 115 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 10 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 用户手输 `/agency-roster` 未单独逐字验证（headless 自动加载已实测，见 VERIFICATION 4b）。
 ## [0.4.0] - 2026-12-17
 
 ### 这一版改变了什么行为

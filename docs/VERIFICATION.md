@@ -1,4 +1,4 @@
-# 验证记录（v0.4.0 · 2026-12-17）
+# 验证记录（v0.4.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -118,6 +118,19 @@ check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
 
 - 本机 `where dsh` 指向 `%LOCALAPPDATA%\Programs\DeepSeekRuntime\resources\runtime\cli\bin\dsh.cmd`，但该目录在当前进程的文件系统视图中不存在（`Test-Path` / `fs.existsSync` 均为 false），因此无法读取 DSH 本体源码核对技能加载实现。
 - 机制兼容性改由可执行证据确认：`dsh --version`（0.3.0-rc.3）、`check:dsh` 10 项、headless 全新会话端到端（4b）、热加载（4）。
+
+## 4h. 项目级安装优先级（headless 实测 · 2026-12-17）
+
+在临时项目目录用 `node scripts/install.mjs --scope project` 安装（`<项目>/.dsh/skills/agency-roster`，320 文件），同时用户级 `~/.dsh/skills/agency-roster` 仍存在。在该项目目录下跑 `dsh --profile headless --patch <临时 overlay> --json`：
+
+```text
+tool_call skill {"name":"agency-roster"}
+tool_result: Base directory for this skill: <项目>\.dsh\skills\agency-roster
+tool_call grep {"path":"<项目>\.dsh\skills\agency-roster\references\divisions\design.md","pattern":"Brand Guardian"}
+final: BASE=<项目>\.dsh\skills\agency-roster | SLUG=brand-guardian
+```
+
+结论：**项目级技能（rank 100）覆盖用户级（rank 400）**，DSH 0.3.0-rc.3 下行为与文档一致；项目级安装、发现、索引读取全链路通过。
 
 ## 5. 上游检查
 

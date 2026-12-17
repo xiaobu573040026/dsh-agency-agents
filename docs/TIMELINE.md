@@ -56,6 +56,13 @@
 | 09:45 | 读 DSH 安装目录核对加载源码 | 目录在文件系统视图中不可见；改由可执行证据确认（VERIFICATION 4g） |
 | 09:46 | install.mjs 加 DSH_SKILLS_DIR | test:install 25 PASS |
 
+## 目标第 6 轮（2026-12-17，v0.4.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:47 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；check:dsh 10 PASS；verify 115；test:install 25 |
+| 09:48 | 项目级安装 + headless 端到端 | base directory 为项目 .dsh/skills/agency-roster；SLUG=brand-guardian |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
