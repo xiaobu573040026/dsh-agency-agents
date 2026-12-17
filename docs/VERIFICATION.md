@@ -352,7 +352,7 @@ test-check-dsh: PASS 16 checks（Windows 本机 + WSL2 Ubuntu + Node 24.16.0）
 
 ```text
 test-docs: PASS — 7 checks
-实测：npm test 151 / selfcheck 45 / layout 6 / install 26 / releases 27 版本
+实测：npm test 151 / selfcheck 45 / layout 6 / install 26；releases 版本数随发版递增，不硬编码（由 test-releases 自身保证）
 ```
 
 排错记录：① `readmeHas` 只取首个匹配行，开发命令段无数字导致 selfcheck 误报 → 改为所有匹配行 `.some()`；② releases 的 context 带反引号而 README 无 → 去掉反引号。两者均为 E1 参数错误，修后 7 PASS。

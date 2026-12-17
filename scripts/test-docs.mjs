@@ -38,8 +38,7 @@ const nTest = actualNumber(testOut, 'verify: PASS');
 const nSelf = actualNumber(selfOut, 'verify: PASS');
 const nLayout = actualNumber(layoutOut, 'verify: PASS');
 const nInstall = actualNumber(installOut, 'test-install: PASS');
-const mRel = /PASS — [0-9]+ checks \(([0-9]+) versions\)/.exec(releasesOut);
-const nVersions = mRel ? Number(mRel[1]) : null;
+// releases 版本数随每次发版递增，README 不硬编码该数字（由 test-releases 自己保证）。
 
 check('实测 npm test 检查数可解析', nTest !== null, String(nTest));
 check('README badge checks 与实测一致', readme.includes('checks-' + nTest + '-'), 'expected checks-' + nTest);
@@ -47,7 +46,7 @@ check('README 测试现状表 test 数一致', readmeHas(nTest, '`npm test`'), '
 check('README selfcheck 数一致', nSelf !== null && readmeHas(nSelf, '`npm run selfcheck`'), 'expected ' + nSelf);
 check('README layout 数一致', nLayout !== null && readmeHas(nLayout, '`npm run check:layout`'), 'expected ' + nLayout);
 check('README install 数一致', nInstall !== null && readmeHas(nInstall, '`npm run test:install`'), 'expected ' + nInstall);
-check('README releases 版本数一致', nVersions !== null && readmeHas(nVersions, 'npm run test:releases'), 'expected ' + nVersions);
+check('test-releases 自身通过', /test-releases: PASS/.test(releasesOut), releasesOut.slice(0, 120));
 
 if (failures.length > 0) {
   console.error('test-docs: FAIL — ' + failures.length + ' failed / ' + passed + ' passed');

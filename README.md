@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.17.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.17.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-151-brightgreen)](docs/VERIFICATION.md)
@@ -107,7 +107,7 @@ npm run test:install     # install.mjs 行为回归（临时目录，26 项，�
 npm run test:check-dsh   # check-dsh 行为回归（4 个技能根优先级 / 退出码 / 篡改检测，16 项）
 npm run test:sync        # 上游同步机制回归（无变化 exit 0 / 有更新 exit 2 / 远端不可达 exit 1，5 项）
 npm run test:build       # build 幂等 + lock 中 283 个 sha256 与生成文件一致性（8 项，CI 自动浅克隆上游）
-npm run test:releases    # 交付模板 v2 一致性：tag 集合 == CHANGELOG 版本，每版四要素齐全（9 项 / 27 版本）
+npm run test:releases    # 交付模板 v2 一致性：tag 集合 == CHANGELOG 版本，每版四要素齐全（9 项 / 全部版本）
 npm run test:archive     # 发布归档字节与 lock sha256 一致性（4 项，防 autocrlf 致 CRLF 失配）
 npm run test:build-fail  # build 失败路径：坏上游必须被拒绝且不产出半截 skill（13 项）
 npm run test:docs        # README 声称的检查数与实测门禁输出一致性（7 项）
@@ -146,4 +146,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.17.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.17.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

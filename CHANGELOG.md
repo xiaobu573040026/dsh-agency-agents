@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.17.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：修 v0.17.0 暴露的 test-docs 设计缺陷——releases 版本数每发版 +1，README 硬编码必然落后，导致发布后门禁报 expected 28 vs README 27。改为不硬编码版本数。
+
+### Fixed
+
+- `test-docs.mjs`：移除「README releases 版本数 == 实测」断言（版本数随发版递增，不可硬编码），改为「test-releases 自身 PASS」；README 对应文字改为「全部版本」。
+  证据：v0.17.0 发布后 `test-docs: FAIL — expected 28`（新 tag 使版本数 27→28）；修复后 `test-docs: PASS — 7 checks`。
+  原因：把会随发版变化的数字纳入静态门禁，是设计错误（同类于之前硬编码 files=320）。
+  影响：发版不再触发 test-docs 假失败；版本链完整性仍由 test-releases 保证。
+
+### Changed
+
+- `package.json` 0.17.0 → 0.17.1；README/VERIFICATION 同步。
+  证据：`npm test` → 151 PASS；`npm run test:docs` → 7 PASS。
+  原因：PATCH，门禁设计修复。
+  影响：技能内容不变，无需重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:01 | v0.17.0 发布后 test-docs 假失败 | expected 28 vs README 27（新 tag 使版本数递增） |
+| 2026-12-17 12:02 | 移除版本数硬编码断言 | test-docs PASS 7；根因同硬编码 320 |
+
+### 回退机制
+
+- 三件套：tag `v0.17.1`、GitHub release、附件 `dsh-agency-agents-0.17.1.tgz`。
+- 回退到 v0.17.0：`git checkout v0.17.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test          -> PASS 151 checks
+npm run test:docs -> PASS 7 checks
+npm run test:releases -> PASS 9 checks
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.17.0] - 2026-12-17
 
 ### 这一版改变了什么行为
