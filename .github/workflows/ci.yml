@@ -15,6 +15,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # test-releases 需要读到历史 tag；checkout 默认 depth=1 不带 tag（实测 CI 失败）
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 20

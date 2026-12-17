@@ -1,4 +1,4 @@
-# 验证记录（v0.14.0 · 2026-12-17）
+# 验证记录（v0.14.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -295,7 +295,9 @@ CHANGELOG             -> 22 个版本段，回退机制/验证/时间线/已知�
 附件抽查 v0.13.0      -> 381 文件：SKILL.md 1、agents 283、divisions 18、routing 1、index 1
 ```
 
-固化为 `scripts/test-releases.mjs`（9 项）：tag 集合 == CHANGELOG 版本集合、package 版本在顶部且有 tag、每版四要素齐全、附件命名可推导。shallow clone（CI 默认）下 22 个 tag 仍可见，门禁在 CI 安全。
+固化为 `scripts/test-releases.mjs`（9 项）：tag 集合 == CHANGELOG 版本集合、package 版本在顶部且有 tag、每版四要素齐全、附件命名可推导。
+
+注意：`actions/checkout@v5` 默认 `fetch-depth: 1` **不拉 tag**（本地 `git clone --depth 1` 会带 tag，模拟失真）。v0.14.0 的 CI 因此失败（`存在至少 1 个 tag — 0`）；已给 checkout 加 `fetch-depth: 0` 修复。
 
 ## 5. 上游检查
 

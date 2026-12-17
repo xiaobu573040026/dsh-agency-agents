@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.14.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：修 v0.14.0 的 CI 失败——`actions/checkout@v5` 默认不拉 tag，导致 `test-releases` 在 CI 报「0 个 tag」。给 checkout 加 `fetch-depth: 0`。
+
+### Fixed
+
+- v0.14.0 CI 双平台失败（run 49967806178）：`test-releases: FAIL — 3 failed / 6 passed`，`存在至少 1 个 tag — 0`。
+  证据：CI 日志确认 `tag --list` 为空；本地 `git clone --depth 1` 却有 22 tag，本地模拟失真（E3）。
+  原因：`actions/checkout@v5` 默认 fetch-depth=1 不带 tag。
+  影响：修复后 CI 拉取全历史含 tag，`test-releases` 可读到全部版本。
+
+### Changed
+
+- `.github/workflows/ci.yml`：checkout 加 `fetch-depth: 0`；`package.json` 0.14.0 → 0.14.1；README/VERIFICATION 版本同步。
+  证据：本地全门禁 PASS（check 36 / test 142 / test:releases 9）；CI 双平台复跑待确认。
+  原因：PATCH，CI 配置修复。
+  影响：技能内容不变，无需重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:27 | v0.14.0 CI 双平台失败 | run 49967806178：test-releases 报 0 个 tag |
+| 2026-12-17 11:28 | checkout 加 fetch-depth: 0 | 本地模拟失真已记录；待 CI 复跑确认 |
+
+### 回退机制
+
+- 三件套：tag `v0.14.1`、GitHub release、附件 `dsh-agency-agents-0.14.1.tgz`。
+- 回退到 v0.14.0：`git checkout v0.14.0`（技能内容相同，无需重装；CI 需 fetch-depth 0）。
+
+### 验证
+
+```text
+本地 npm test            -> PASS 142 checks
+本地 npm run test:releases -> PASS 9 checks (23 versions)
+CI 双平台复跑 -> 待确认
+```
+
+### 已知缺口
+
+- CI 双平台复跑待确认（本段发布后由下一轮/核验补录）。
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑。
 ## [0.14.0] - 2026-12-17
 
 ### 这一版改变了什么行为

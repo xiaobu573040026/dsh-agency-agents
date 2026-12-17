@@ -186,6 +186,13 @@
 | 11:25 | 审计 22 版本三件套 | 22 tag / release / 附件；四要素 22/22 |
 | 11:26 | 固化 test-releases.mjs | 排序假设错 → 集合比较 → 9 PASS |
 
+## 目标第 19 轮补丁（2026-12-17，v0.14.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:27 | v0.14.0 CI 失败 | checkout 默认不带 tag → test-releases 报 0 |
+| 11:28 | checkout 加 fetch-depth: 0 | 本地模拟失真已记录（E3），待 CI 复跑 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
