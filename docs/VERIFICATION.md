@@ -1,4 +1,4 @@
-# 验证记录（v0.20.1 · 2026-12-17）
+# 验证记录（v0.20.2 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -397,6 +397,18 @@ test-docs: PASS — 11 checks
 ## 4ac. 发布流程文档对齐（v0.20.1 · 2026-12-17）
 
 `docs/RELEASE.md` 第 2 步此前只写 `npm run check + npm test`，而 CI 实际跑 10 套门禁；文档落后于实践。本轮补全「本地全量验证」清单（与 CI 一致的 10 套命令 + check-dsh），并记录实测陷阱：单次命令执行器 120 秒上限下 10 套串行会超时，分两批跑即可（非门禁失败）。
+
+## 4ad. 仓库门面信息同步（v0.20.2 · 2026-12-17）
+
+RELEASE.md 第 9 步「更新仓库 description」此前没做：GitHub 仓库 description 停在 v0.1.0，topics 为空。本轮实测核对（已核实）：
+
+```text
+修复前 description: "...技能包 v0.1.0：..."
+修复后 description: "DSH 专用 agency-roster 技能包：283 角色 / 18 部门 / 路由表自动选角；上游锁定 dca2ec4；实测 DSH 0.3.0-rc.3 (Windows/Linux/macOS)；10 套门禁 + 双平台 CI。"
+topics: dsh, dsh-skill, agency-agents, ai-agents, skills（原为空）
+```
+
+验证：`gh repo view xiaobu573040026/dsh-agency-agents --json description,repositoryTopics`。
 
 ## 5. 上游检查
 

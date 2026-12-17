@@ -2,6 +2,52 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.2] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：同步 GitHub 仓库门面信息（RELEASE.md 第 9 步）——description 从 v0.1.0 更新到当前状态，新增 5 个 topics。技能内容不变。
+
+### Changed
+
+- GitHub 仓库 description：`v0.1.0` 旧文案 → 当前状态（283 角色 / 18 部门 / 路由表自动选角 / 上游 dca2ec4 / DSH 0.3.0-rc.3 三平台实测 / 10 套门禁 + 双平台 CI）。
+  证据：`gh repo view xiaobu573040026/dsh-agency-agents --json description,repositoryTopics` 显示新描述。
+  原因：RELEASE.md 第 9 步此前未落地，用户可见门面信息落后 19 个版本。
+  影响：仓库首页描述与当前项目一致。
+- 新增 topics：`dsh`、`dsh-skill`、`agency-agents`、`ai-agents`、`skills`（原为空）。
+  证据：同上命令输出 5 个 topics。
+- `package.json` 0.20.1 → 0.20.2；README/VERIFICATION 同步。
+  证据：上游 dca2ec4 未变；`npm test` → 151 PASS。
+  原因：PATCH，仓库元数据同步。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:50 | 目标第 29 轮：核对仓库门面 | description 停在 v0.1.0，topics 为空 |
+| 2026-12-17 12:51 | 更新 description + 5 topics | gh repo view 确认生效 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.2`、GitHub release、附件 `dsh-agency-agents-0.20.2.tgz`。
+- 回退到 v0.20.1：`git checkout v0.20.1`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+gh repo view ... --json description,repositoryTopics -> 新描述 + 5 topics
+npm test -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.20.1] - 2026-12-17
 
 ### 这一版改变了什么行为
