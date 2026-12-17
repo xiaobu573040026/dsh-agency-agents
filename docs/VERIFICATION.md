@@ -1,4 +1,4 @@
-# 验证记录（v0.7.1 · 2026-12-17）
+# 验证记录（v0.8.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -172,6 +172,20 @@ FINAL ROLE=application-security-engineer | HOW=references/index.md + references/
 ```
 
 结论：**模型按新规则先 grep 扁平索引 `references/index.md` 定位候选，再读角色**，选到 `application-security-engineer`。
+
+## 4l. 路由表选角（headless 实测 · 2026-12-17）
+
+任务文本不提角色名、不提技能名：「请给这个接口写 API 文档：GET /api/users?page=1 返回 {items, total}。只输出一行：ROLE=... | HOW=... | DOC=...」
+
+```text
+CALL skill {"name":"agency-roster"}
+CALL read {"file_path":"~/.dsh/skills/agency-roster/references/routing.md"}
+CALL grep {"path":".../references/index.md","pattern":"api|documentation|technical writer"}
+CALL read {"file_path":".../references/agents/engineering/technical-writer.md"}
+FINAL ROLE=technical-writer | HOW=references/routing.md（经 index.md 定位） | DOC=...
+```
+
+结论：**模型按新规则先读路由表，再用扁平索引定位，选到 `technical-writer`**。
 
 ## 5. 上游检查
 

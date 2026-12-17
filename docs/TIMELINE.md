@@ -93,6 +93,14 @@
 | 09:56 | v0.7.0 CI 失败 | run 49954916047：test-install 硬编码 files=320，实际 321 |
 | 09:57 | 改为读源目录文件数 | 本地 test:install 25 PASS；verify 120 PASS |
 
+## 目标第 10 轮（2026-12-17，v0.8.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 10:25 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；verify 120；test:install 25 |
+| 10:27 | routing.json（37 条）+ routing.md | 78 slug 全部有效；verify 125 PASS |
+| 10:29 | headless 实测 | read routing.md → grep index.md → read technical-writer.md → ROLE=technical-writer |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

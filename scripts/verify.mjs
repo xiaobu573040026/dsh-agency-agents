@@ -123,13 +123,27 @@ if (doContent) {
   const badFlatLinks = flatLinks.filter((l) => !existsSync(resolve(SKILL_DIR, 'references', l)));
   check('扁平索引链接全部可解析', badFlatLinks.length === 0, badFlatLinks.slice(0, 3).join(', '));
   check('扁平索引链接数 == agents.length', flatLinks.length === agents.length, flatLinks.length + ' vs ' + agents.length);
+  const routingMdPath = join(SKILL_DIR, 'references', 'routing.md');
+  const routingText = readText(routingMdPath);
+  check('路由表 references/routing.md 存在', existsSync(routingMdPath));
+  let routingJson = null;
+  try { routingJson = JSON.parse(readText(join(REPO_ROOT, 'scripts', 'routing.json'))); } catch { /* 下面断言报 */ }
+  check('scripts/routing.json 可解析且 routes 为数组', !!routingJson && Array.isArray(routingJson.routes));
+  const routingRows = routingText.split(/\r?\n/).filter((l) => /^\| .* \| `/.test(l));
+  check('路由表行数 == routing.json routes 数', !!routingJson && routingRows.length === routingJson.routes.length, routingRows.length + ' vs ' + (routingJson && routingJson.routes && routingJson.routes.length));
+  const slugSet = new Set(agents.map((a) => a.slug));
+  const routeSlugs = routingJson && Array.isArray(routingJson.routes) ? routingJson.routes.flatMap((x) => x.slugs) : [];
+  const badRouteSlugs = routeSlugs.filter((s) => !slugSet.has(s));
+  check('routing.json 全部 slug 存在于 lock', badRouteSlugs.length === 0, badRouteSlugs.slice(0, 3).join(', '));
+  const missingInMd = routeSlugs.filter((s) => !routingText.includes('`' + s + '`'));
+  check('routing.md 包含 routing.json 全部 slug', missingInMd.length === 0, missingInMd.slice(0, 3).join(', '));
   const skillLinks = [...skillText.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/i.test(l) && !l.includes('<'));
   const badSkillLinks = skillLinks.filter((l) => !existsSync(resolve(SKILL_DIR, l)));
   check('SKILL.md 全部本地链接可解析', badSkillLinks.length === 0, badSkillLinks.slice(0, 3).join(', '));
   const strategyDir = join(SKILL_DIR, 'references', 'strategy');
   const strategyCount = existsSync(strategyDir) ? walk(strategyDir).length : 0;
   check('strategy 文件数 == lock.counts.strategyFiles', !!lock && strategyCount === lock.counts.strategyFiles, strategyCount + ' vs ' + (lock && lock.counts && lock.counts.strategyFiles));
-  const leakTargets = [SKILL_MD, LOCK_PATH, join(REPO_ROOT, 'package.json'), flatIndexPath, ...divisionFiles];
+  const leakTargets = [SKILL_MD, LOCK_PATH, join(REPO_ROOT, 'package.json'), flatIndexPath, routingMdPath, ...divisionFiles];
   const leaks = leakTargets.filter((f) => /[A-Za-z]:[\\/]+Users[\\/]|SGY666/i.test(readText(f)));
   check('生成文档不含本机绝对路径', leaks.length === 0, leaks.join(', '));
   for (const f of ['README.md', 'ABOUT.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md']) {

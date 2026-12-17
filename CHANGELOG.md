@@ -2,6 +2,60 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.8.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+新增 `references/routing.md`：37 条「常见任务 → 候选角色」路由表（由 `scripts/routing.json` 生成，78 个 slug 全部校验存在于 lock）。`SKILL.md` 自动选角第 1 步改为「先看路由表，没命中再 grep 扁平索引」。
+
+### Added
+
+- `scripts/routing.json` + `references/routing.md`：37 条路由、78 个 slug；覆盖代码审查/前端/后端/数据库/安全/合规/事故/DevOps/移动/测试/文档/产品/项目/财务/销售/营销/SEO/游戏/AI/Prompt/数据/设计/研究/Git/支付/搜索/i18n/隐私/嵌入式/多代理等。
+  证据：`node scripts/build.mjs` 生成；`npm test` → 125 PASS（新增 5 项：routing.md 存在、routing.json 可解析、行数一致、slug 存在于 lock、routing.md 含全部 slug）。
+  原因：用户要求继续强化自动选角；grep 索引仍需模型自己想关键词，路由表给出起点。
+  影响：常见任务一步命中候选 slug。
+- `SKILL.md` 自动选角第 1 步：先 `references/routing.md`，没命中再 `references/index.md`。
+  证据：headless 实测：不点名角色 → `read references/routing.md` → grep index.md → `read technical-writer.md` → `ROLE=technical-writer`（VERIFICATION 4l）。
+
+### Changed
+
+- `package.json` version 0.7.1 → 0.8.0；README 测试现状（125 checks、内容 98 项）、自动选角说明同步。
+  证据：`npm test` → `verify: PASS — 125 checks`。
+  原因：新增路由表属于 MINOR。
+  影响：已安装用户需重装才能拿到 routing.md。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 10:25 | 目标第 8 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；verify 120；test:install 25；CI success |
+| 2026-12-17 10:27 | 新增 routing.json（37 条）并生成 routing.md | 78 个 slug 全部存在于 lock；verify 125 PASS |
+| 2026-12-17 10:29 | 安装 + headless 实测 | read routing.md → grep index.md → read technical-writer.md → ROLE=technical-writer |
+
+### 回退机制
+
+- 三件套：tag `v0.8.0`、GitHub release、附件 `dsh-agency-agents-0.8.0.tgz`。
+- 回退到 v0.7.1：`git checkout v0.7.1 && node scripts/install.mjs --scope user`。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 125 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 自动选角是提示词规则，已实测 4 个样本（code-reviewer、application-security-engineer、technical-writer）。
+- routing.json 需随上游 slug 变化维护（verify 会拦截失效 slug）。
 ## [0.7.1] - 2026-12-17
 
 ### 这一版改变了什么行为

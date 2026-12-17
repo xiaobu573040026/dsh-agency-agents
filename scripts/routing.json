@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "note": "常见任务 → 候选角色（路由起点）。最终以 references/index.md 摘要为准。slug 必须存在于 upstream.lock.json。",
+  "routes": [
+    {
+      "task": "代码审查 / review / 重构",
+      "slugs": [
+        "code-reviewer",
+        "minimal-change-engineer",
+        "senior-developer"
+      ]
+    },
+    {
+      "task": "前端 / React / Vue / UI 实现",
+      "slugs": [
+        "frontend-developer",
+        "ui-designer"
+      ]
+    },
+    {
+      "task": "后端 / API / 系统设计",
+      "slugs": [
+        "backend-architect",
+        "api-platform-engineer",
+        "software-architect"
+      ]
+    },
+    {
+      "task": "数据库 / SQL / 慢查询",
+      "slugs": [
+        "database-optimizer",
+        "database-reliability-engineer"
+      ]
+    },
+    {
+      "task": "性能测试 / 压测 / 基准",
+      "slugs": [
+        "performance-benchmarker",
+        "api-tester"
+      ]
+    },
+    {
+      "task": "安全审计 / 漏洞 / 威胁建模",
+      "slugs": [
+        "security-architect",
+        "application-security-engineer",
+        "penetration-tester"
+      ]
+    },
+    {
+      "task": "密钥 / 凭据 / 泄露",
+      "slugs": [
+        "secrets-credential-hygiene-engineer",
+        "application-security-engineer"
+      ]
+    },
+    {
+      "task": "合规 / SOC 2 / ISO",
+      "slugs": [
+        "compliance-auditor",
+        "legal-compliance-checker"
+      ]
+    },
+    {
+      "task": "线上事故 / 宕机 / 响应",
+      "slugs": [
+        "incident-responder",
+        "incident-response-commander"
+      ]
+    },
+    {
+      "task": "DevOps / CI/CD / 基础设施",
+      "slugs": [
+        "devops-automator",
+        "platform-engineer",
+        "sre-site-reliability-engineer"
+      ]
+    },
+    {
+      "task": "云成本 / FinOps",
+      "slugs": [
+        "finops-engineer"
+      ]
+    },
+    {
+      "task": "移动端 / iOS / Android",
+      "slugs": [
+        "mobile-app-builder",
+        "mobile-release-engineer"
+      ]
+    },
+    {
+      "task": "桌面应用 / Electron / Tauri",
+      "slugs": [
+        "desktop-app-engineer"
+      ]
+    },
+    {
+      "task": "测试 / QA / 自动化",
+      "slugs": [
+        "test-automation-engineer",
+        "test-results-analyzer",
+        "reality-checker"
+      ]
+    },
+    {
+      "task": "无障碍 / WCAG / Section 508",
+      "slugs": [
+        "accessibility-auditor",
+        "section-508-accessibility-specialist"
+      ]
+    },
+    {
+      "task": "文档 / README / API 文档",
+      "slugs": [
+        "technical-writer"
+      ]
+    },
+    {
+      "task": "产品需求 / 路线图 / 优先级",
+      "slugs": [
+        "product-manager",
+        "sprint-prioritizer",
+        "feedback-synthesizer"
+      ]
+    },
+    {
+      "task": "项目计划 / 进度 / Jira",
+      "slugs": [
+        "senior-project-manager",
+        "project-shepherd",
+        "jira-workflow-steward"
+      ]
+    },
+    {
+      "task": "会议纪要 / 行动项",
+      "slugs": [
+        "meeting-notes-specialist"
+      ]
+    },
+    {
+      "task": "财务 / 预算 / 建模",
+      "slugs": [
+        "financial-analyst",
+        "fp-a-analyst",
+        "bookkeeper-controller"
+      ]
+    },
+    {
+      "task": "销售 / 客户 / 提案",
+      "slugs": [
+        "sales-engineer",
+        "proposal-strategist",
+        "deal-strategist"
+      ]
+    },
+    {
+      "task": "文案 / 内容 / 社媒",
+      "slugs": [
+        "content-creator",
+        "social-media-strategist",
+        "seo-specialist"
+      ]
+    },
+    {
+      "task": "SEO / 搜索排名",
+      "slugs": [
+        "seo-specialist",
+        "baidu-seo-specialist"
+      ]
+    },
+    {
+      "task": "小红书 / 抖音 / 微信",
+      "slugs": [
+        "xiaohongshu-specialist",
+        "douyin-strategist",
+        "wechat-official-account-manager"
+      ]
+    },
+    {
+      "task": "游戏 / Unity / Godot",
+      "slugs": [
+        "game-designer",
+        "unity-multiplayer-engineer",
+        "godot-gameplay-scripter"
+      ]
+    },
+    {
+      "task": "AI/ML / 模型 / RAG",
+      "slugs": [
+        "ai-engineer",
+        "rag-pipeline-engineer",
+        "llm-post-training-engineer"
+      ]
+    },
+    {
+      "task": "Prompt / 提示词",
+      "slugs": [
+        "prompt-engineer"
+      ]
+    },
+    {
+      "task": "数据分析 / 可视化 / 报表",
+      "slugs": [
+        "data-engineer",
+        "data-visualization-engineer",
+        "analytics-reporter"
+      ]
+    },
+    {
+      "task": "品牌 / 视觉 / 设计系统",
+      "slugs": [
+        "brand-guardian",
+        "visual-storyteller",
+        "ui-designer"
+      ]
+    },
+    {
+      "task": "用户研究 / 可用性",
+      "slugs": [
+        "ux-researcher",
+        "persona-walkthrough-specialist"
+      ]
+    },
+    {
+      "task": "Git / 分支 / 版本",
+      "slugs": [
+        "git-workflow-master"
+      ]
+    },
+    {
+      "task": "支付 / 计费 / Stripe",
+      "slugs": [
+        "payments-billing-engineer"
+      ]
+    },
+    {
+      "task": "搜索 / Elasticsearch / 相关性",
+      "slugs": [
+        "search-relevance-engineer"
+      ]
+    },
+    {
+      "task": "国际化 / i18n",
+      "slugs": [
+        "internationalization-engineer"
+      ]
+    },
+    {
+      "task": "隐私 / PII",
+      "slugs": [
+        "privacy-engineer"
+      ]
+    },
+    {
+      "task": "嵌入式 / 固件 / ESP32",
+      "slugs": [
+        "embedded-firmware-engineer"
+      ]
+    },
+    {
+      "task": "多代理 / 编排",
+      "slugs": [
+        "multi-agent-systems-architect",
+        "agents-orchestrator"
+      ]
+    }
+  ]
+}

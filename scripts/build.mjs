@@ -166,6 +166,23 @@ for (const [division, info] of divisionEntries) {
   writeFileSync(join(OUT, 'references', 'index.md'), flat.join('\n'));
 }
 
+// 路由表：常见任务 → 候选 slug（scripts/routing.json 是唯一真相源）
+{
+  const routingPath = join(REPO_ROOT, 'scripts', 'routing.json');
+  const routing = existsSync(routingPath) ? JSON.parse(readFileSync(routingPath, 'utf8')) : { routes: [] };
+  const rl = [];
+  rl.push('# 常见任务 → 候选角色（路由起点）', '');
+  rl.push('> 起点，不是硬规则：没命中的任务直接 grep `references/index.md`；最终以角色摘要为准。');
+  rl.push('> 角色正文：`references/agents/<division>/<slug>.md`（slug 所在部门见 `references/index.md`）。', '');
+  rl.push('| 任务关键词 | 候选角色 |');
+  rl.push('|---|---|');
+  for (const x of routing.routes) {
+    rl.push('| ' + cell(x.task) + ' | ' + x.slugs.map((s) => '`' + s + '`').join(', ') + ' |');
+  }
+  rl.push('');
+  writeFileSync(join(OUT, 'references', 'routing.md'), rl.join('\n'));
+}
+
 const strategySrc = join(UPSTREAM, 'strategy');
 let strategyFiles = 0;
 if (existsSync(strategySrc)) {
@@ -207,7 +224,7 @@ lines.push('## 自动选角（用户没点名角色时）');
 lines.push('');
 lines.push('模型自己判断并选角，不需要用户输入 `/agency-roster` 或角色名：');
 lines.push('');
-lines.push('1. 在 `references/index.md`（' + agents.length + ' 行扁平索引）里用 `grep` 搜任务关键词（如 `python`、`performance`、`security`、`review`），得到候选 slug；不确定时再按「任务 → 部门」表看部门索引。');
+lines.push('1. 先看 `references/routing.md` 的路由表（常见任务 → 候选 slug）；没命中再在 `references/index.md`（' + agents.length + ' 行扁平索引）里 `grep` 任务关键词，或按「任务 → 部门」表看部门索引。');
 lines.push('2. 从候选中挑 1–2 个摘要与任务最接近的角色；跨领域任务最多选 2 个（如前端 + 安全）。');
 lines.push('3. `read` 对应角色文件，把其中的工作方式、检查清单当作当前任务的补充要求。');
 lines.push('4. 在回复开头写一行 `（使用 agency-roster：<slug>）`，让用户知道用了哪个角色。');
@@ -241,6 +258,7 @@ for (const [division, info] of divisionEntries) {
 lines.push('');
 lines.push('## 其它参考');
 lines.push('');
+lines.push('- `references/routing.md` — 常见任务 → 候选角色路由表（起点，`scripts/routing.json` 生成）');
 lines.push('- `references/index.md` — **扁平索引**（' + agents.length + ' 行：slug / 角色 / 部门 / 摘要 / 文件），适合 `grep` 关键词一次定位');
 lines.push('- `references/divisions/<division>.md` — 部门内所有角色（slug、名字、摘要、相对路径）');
 lines.push('- `references/agents/<division>/<slug>.md` — 角色原文（上游原样，未改写）');
