@@ -1,0 +1,11 @@
+# 强制所有文本以 LF 入库/归档，避免 core.autocrlf=true 的 Windows 上 git archive 产出 CRLF
+# 否则 SKILL/角色文件字节变化 -> upstream.lock.json 的 sha256 全部失配（实测 v0.13.0 附件 283 mismatched）
+* text=auto eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.mjs text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.tgz binary
+*.png binary
+*.jpg binary
