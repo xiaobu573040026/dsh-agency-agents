@@ -357,6 +357,21 @@ test-docs: PASS — 7 checks
 
 排错记录：① `readmeHas` 只取首个匹配行，开发命令段无数字导致 selfcheck 误报 → 改为所有匹配行 `.some()`；② releases 的 context 带反引号而 README 无 → 去掉反引号。两者均为 E1 参数错误，修后 7 PASS。
 
+## 4y. 发布幂等性实测（目标第 24 轮 · 2026-12-17）
+
+`release.mjs` 每次发版都依赖其幂等性（DNS 失败重试时靠复用 tag）。实测当前版本 v0.17.1 在 tag 已存在时跑两次 `--no-push`：
+
+```text
+$ node scripts/release.mjs --no-push   # run1
+release: tag v0.17.1 exists — reuse
+release: --no-push，跳过 GitHub release
+$ node scripts/release.mjs --no-push   # run2
+release: tag v0.17.1 exists — reuse
+release: --no-push，跳过 GitHub release
+```
+
+两次输出一致，未重复建 tag、未 push、未改 release。`dist/` 被 `.gitignore` 忽略（本地中间产物），release notes 从 CHANGELOG 对应版本段正确截取。
+
 ## 5. 上游检查
 
 ```text
