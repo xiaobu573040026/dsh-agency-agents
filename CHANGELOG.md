@@ -2,6 +2,74 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+新增 `npm run test:install`（`scripts/test-install.mjs`）：把 install.mjs 的 7 种行为固化成 22 项回归测试，CI 每次 push 都跑。技能内容与安装脚本行为不变。
+
+### Added
+
+- `scripts/test-install.mjs`：22 项断言，覆盖 dry-run、首次安装、幂等、改动后备份、卸载、project scope、`DSH_HOME`。
+  证据：`node scripts/test-install.mjs` → `test-install: PASS — 22 checks`；测试只写系统临时目录，`finally` 清理。
+  原因：install.mjs 的幂等/备份/卸载此前只有手工验证，没有回归测试；CI 也不跑它。
+  影响：改动 install.mjs 时 CI 会拦住破坏幂等或备份的修改。
+- `.github/workflows/ci.yml` 新增一步 `npm run test:install`。
+
+### Changed
+
+- `package.json` version 0.2.1 → 0.3.0；README 版本、测试现状表新增「安装行为」行。
+  证据：`npm test` → `verify: PASS — 115 checks`（112 → 115，新增脚本自检 3 项）。
+  原因：新增脚本/机制按 SemVer 属 MINOR。
+  影响：旧安装不受影响。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:41 | 目标第 4 轮状态检查 | DSH 0.3.0-rc.3 未变；上游 dca2ec4；check:dsh PASS 10；verify 112 |
+| 2026-12-17 09:42 | 新增 `scripts/test-install.mjs` | 首次跑 21/22（countFiles 实现有 bug，误判目录），修为 statSync 后 22 PASS |
+| 2026-12-17 09:43 | 接入 CI 与 npm script | verify 115 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.3.0`、GitHub release、附件 `dsh-agency-agents-0.3.0.tgz`。
+- 回退到 v0.2.1：`git checkout v0.2.1 && node scripts/install.mjs --scope user`；技能内容相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 115 checks
+npm run test:install  -> PASS 22 checks
+npm run check:dsh     -> PASS 10 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 用户手输 `/agency-roster` 未单独逐字验证（headless 自动加载已实测，见 VERIFICATION 4b）。
 ## [0.2.1] - 2026-12-17
 
 ### 这一版改变了什么行为

@@ -1,4 +1,4 @@
-# 验证记录（v0.2.1 · 2026-12-17）
+# 验证记录（v0.3.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -100,6 +100,18 @@ check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
 ```
 
 10 项：`dsh --version`、技能根存在、`<skills>/<name>/SKILL.md` 一层结构、frontmatter name/description、18 部门索引、283 角色、与 lock 一致、无嵌套 SKILL.md。`docs/dsh-compat.json` 记录 `0.3.0-rc.3 / 2026-12-17 / pass`；未记录的版本会以退出码 2 提示重测。
+
+## 4f. 安装脚本行为回归（v0.3.0 新增）
+
+`node scripts/test-install.mjs` → `test-install: PASS — 22 checks`（临时目录，不碰真实 `~/.dsh/skills`）：
+
+- dry-run 不写盘、报告 files=320
+- 首次安装：SKILL.md 存在、283 角色文件、输出 OK
+- 幂等：再装一次报告「已是最新」、不产生备份
+- 改动后重装：备份旧版（`.agency-agents-backups/<时间戳>/`）并恢复仓库版本
+- 卸载 / 重复卸载
+- `--scope project` → `<cwd>/.dsh/skills/agency-roster`
+- `DSH_HOME` 决定 user scope 默认目录
 
 ## 5. 上游检查
 

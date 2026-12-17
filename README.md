@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.2.1-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-107-brightgreen)](docs/VERIFICATION.md)
@@ -98,6 +98,7 @@ npm run check:layout     # 只跑 DSH 布局门禁
 npm run selfcheck        # 只跑供应链门禁
 npm run sync:upstream    # clone/fetch 上游 -> 重建
 npm run check:dsh        # 兼容检查：dsh --version + 已安装技能布局（新 DSH 版本退出码 2）
+npm run test:install     # install.mjs 行为回归（临时目录，22 项）
 ```
 
 更新上游后按 `docs/RELEASE.md` 的 12 步发版。
@@ -111,6 +112,7 @@ npm run check:dsh        # 兼容检查：dsh --version + 已安装技能布局�
 | 布局 | `npm run check:layout` | ✅ 6 项（唯一 SKILL.md、kebab-case、链接不越界） |
 | 供应链 | `npm run selfcheck` | ✅ 21 项（0 依赖、无安装脚本、仅 node: import） |
 | DSH 兼容 | `npm run check:dsh` | ✅ 10 项 · DSH 0.3.0-rc.3（版本、布局、18 索引、283 角色、与 lock 一致） |
+| 安装行为 | `npm run test:install` | ✅ 22 项（dry-run、首次安装、幂等、改动备份、卸载、project scope、DSH_HOME） |
 
 完整输出见 `docs/VERIFICATION.md`。
 
@@ -130,4 +132,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.2.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.3.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

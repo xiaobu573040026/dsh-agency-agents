@@ -17,3 +17,5 @@ jobs:
         run: npm run check
       - name: Content + layout + selfcheck gates
         run: npm test
+      - name: Install script behavior tests
+        run: npm run test:install
