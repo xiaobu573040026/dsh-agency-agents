@@ -2,6 +2,51 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.5] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：端到端验证 `upstream-watch.yml` workflow（手动触发 → check success → 无更新不误开 issue），补录实测。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4ag：workflow 手动触发实证（run 49980803263 success；issue 数 0→0）。
+  证据：`gh workflow run upstream-watch.yml` + `gh api .../runs/49980803263` + `gh issue list`。
+  原因：上游更新检测是目标核心机制，GitHub 侧 workflow 此前从未端到端触发过。
+  影响：上游监控机制获真实运行证据。
+- `package.json` 0.20.4 → 0.20.5；README/VERIFICATION 同步。
+  证据：上游 dca2ec4 未变；`npm test` → 151 PASS。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:05 | 目标第 32 轮状态检查 | 上游 dca2ec4；CI success |
+| 2026-12-17 13:06 | 手动触发 upstream-watch | run 49980803263 success；issue 0→0 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.5`、GitHub release、附件 `dsh-agency-agents-0.20.5.tgz`。
+- 回退到 v0.20.4：`git checkout v0.20.4`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+upstream-watch run 49980803263 -> success（check job）
+open issue 数 0 -> 0（无更新不误报）
+npm test -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」headless 反向测试待配额重置（12-18 09:26）后补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.20.4] - 2026-12-17
 
 ### 这一版改变了什么行为

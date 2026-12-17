@@ -1,4 +1,4 @@
-# 验证记录（v0.20.4 · 2026-12-17）
+# 验证记录（v0.20.5 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -419,6 +419,18 @@ RELEASE.md 第 7 步要求的 `ABOUT.md` 此前落后：门禁只写 2 套（现
 按 D3「否定能力前至少试 3 个样本」复检模型配额：headless 探测再次返回 `429 / model_quota ... resets at 2026-12-18T09:26:31+08:00`，确认两个 headless 反向测试仍被外部约束阻断，不重试（E3）。
 
 同时核对 LICENSE/NOTICE：`LICENSE` 双版权（2025 AgentLand 上游 / 2026 xiaobu573040026 适配）、MIT、`package.json` license=MIT 全一致；NOTICE 第 4 点 `scripts/` 列表落后（只写 5 类），更新为含 10 套 `test-*.mjs` 的当前状态。
+
+## 4ag. upstream-watch workflow 端到端（v0.20.5 · 2026-12-17）
+
+此前只本地测过 `sync-upstream --check-only` 的 exit 2 路径，GitHub 侧 workflow 从未端到端触发。本轮手动触发验证：
+
+```text
+$ gh workflow run upstream-watch.yml
+run 49980803263: completed / success；job check: success
+触发前 open issue（上游更新标题）= 0；触发后 = 0（上游无更新，不误报）
+```
+
+结论：上游更新检测在 GitHub 侧真实可运行，且无更新时不误开 issue。技能内容不变。
 
 ## 5. 上游检查
 
