@@ -1,4 +1,4 @@
-# 验证记录（v0.21.0 · 2026-12-17）
+# 验证记录（v0.21.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -494,6 +494,19 @@ headless 走 workbuddy-global realm -> no_pick total=18 healthy=0
 ```
 
 结论修正（更精确）：阻断是 **workbuddy-global realm 的 18 个账号全不健康**；CN realm 虽有健康账号，但 headless 用的 global 池与之不通，换 global 模型无效。补跑前提是 global realm 恢复健康账号。已试多模型均 503，按 D3 停止重试。技能内容与门禁不受影响。
+
+## 4am. 缺口定性最终修正（v0.21.1 · 2026-12-17）
+
+4al 把缺口定性为「global realm 池级故障」需要修正——数分钟后复探状态已变化：
+
+```text
+GET /v1/status -> 20 个账号全部 healthy=True（CN 18 + global 2，credits 66~249）
+headless global:deepseek-v4.1-flash -> 429 model_quota，2 账号 cooling until 2026-12-18T09:26:31
+headless cn:glm-5.3-flash / cn:hy4flash -> 503（恢复前的瞬时状态，复探时池已健康）
+headless global:gemini-3.8-flash -> 400 model_unavailable（后端无此模型）
+```
+
+最终定性：账号池已恢复健康；真正阻断是 **flash 模型级限流**（2 个 global 账号冷却至 12-18 09:26），其它模型在该后端不可用。即最初的「等 flash 配额重置」判断正确，中间 503 是账号池临时故障插曲。补跑前提 = **flash 模型限流 12-18 09:26 重置**，按 4ah 写法补跑。已试 4 个模型/多次，按 D3 停止。
 
 ## 5. 上游检查
 

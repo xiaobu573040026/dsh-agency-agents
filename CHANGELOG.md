@@ -2,6 +2,52 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.21.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：数分钟后复探网关，修正 4al 缺口定性——账号池已恢复健康，真正阻断是 flash 模型级限流（12-18 09:26 重置）。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4am：20 账号全 healthy；flash 429（2 账号冷却至 12-18 09:26）；GLM/hy4flash 503 为恢复前瞬时；gemini 400 model_unavailable。最终前提 = flash 限流重置。
+  证据：`/v1/status` 20 账号 healthy；4 个模型 headless 探测的错误码。
+  原因：4al 的「global 池级故障」是恢复前的快照，数分钟后已变化；需按最新事实修正避免误导。
+  影响：补跑前提从「global 池恢复」更正为「flash 限流 12-18 09:26 重置」。
+- `package.json` 0.21.0 → 0.21.1；README/VERIFICATION 同步。
+  证据：工作区干净；上游 dca2ec4 未变；10 套门禁全绿。
+  原因：PATCH，验证记录修正。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:32 | 第 37 轮：复探网关 | 20 账号全 healthy（池已恢复） |
+| 2026-12-17 13:33 | 4 模型探测 | flash 429 / GLM 503 / hy4flash 503 / gemini 400 |
+| 2026-12-17 13:34 | 最终修正 | 真因 = flash 模型限流至 12-18 09:26 |
+
+### 回退机制
+
+- 三件套：tag `v0.21.1`、GitHub release、附件 `dsh-agency-agents-0.21.1.tgz`。
+- 回退到 v0.21.0：`git checkout v0.21.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+/v1/status -> 20 accounts healthy
+flash -> 429 model_quota (until 12-18 09:26)
+npm test -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 flash 模型限流 12-18 09:26 重置后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.21.0] - 2026-12-17
 
 ### 这一版改变了什么行为
