@@ -1,0 +1,36 @@
+name: upstream-watch
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check upstream (exit 2 = updated)
+        id: check
+        run: |
+          set +e
+          node scripts/sync-upstream.mjs --check-only
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Open an issue when upstream moved
+        if: steps.check.outputs.code == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          count=$(gh issue list --state open --search '上游 agency-agents 有更新 in:title' --json number --jq length)
+          if [ "$count" = "0" ]; then
+            gh issue create --title '上游 agency-agents 有更新' --body '定时检查发现上游 main 已变化。本地运行 `npm run sync:upstream`，按 docs/RELEASE.md 发一个新版本。'
+          else
+            echo '已存在未关闭的更新 issue，跳过'
+          fi

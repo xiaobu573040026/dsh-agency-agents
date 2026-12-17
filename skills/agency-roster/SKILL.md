@@ -1,0 +1,59 @@
+---
+name: agency-roster
+description: "Agency Agents DSH 角色库：283 个专业角色、18 个部门（工程、安全、设计、营销、产品、测试、游戏等）。用户点名角色（如 frontend-developer、security-architect）、要求以专家角色工作，或需要角色清单/工作流时加载。SKILL.md 只是索引，角色正文在 references/agents/<division>/<slug>.md，按需 read。"
+---
+
+# Agency Roster — DSH 角色库
+
+> 上游：[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)（MIT）· 锁定 commit `dca2ec4dfad654e7e0b355786aa79566ecdeb7d1`。
+> 本文件由 `scripts/build.mjs` 生成，不要手工改；更新上游请跑 `npm run sync:upstream`。
+
+## 这是什么
+
+把 Agency Agents 的 283 个专业角色（18 个部门）聚合成 **1 个 DSH 技能**。
+角色原文、部门索引、上游 strategy（playbooks / runbooks / coordination）都在 `references/` 下。
+
+## 怎么用
+
+1. 用户点名角色（如 `frontend-developer`、`security-architect`）或描述需要某领域专家时：先在「部门索引」里确定部门，打开 `references/divisions/<division>.md` 找到 slug 与文件路径。
+2. 用 `read` 读 `references/agents/<division>/<slug>.md`（相对本技能目录）。一次只读需要的 1–2 个角色，单个文件 1–35 KB。
+3. 把该角色文件的内容作为当前工作的角色指令；需要隔离上下文时，把它整段作为 `subagent` 的 `prompt`。
+4. 用户也可以用 `/agency-roster` 直接加载本索引。
+
+注意：`references/strategy/` 中出现的 `engineering/xxx.md` 这类路径是上游原始路径；对应文件在 `references/agents/<division>/<slug>.md`（slug 以这里的索引为准）。
+
+## 部门索引（18）
+
+| 部门 | division | 角色数 | 索引文件 |
+|---|---|---|---|
+| Academic | `academic` | 6 | [references/divisions/academic.md](references/divisions/academic.md) |
+| Design | `design` | 10 | [references/divisions/design.md](references/divisions/design.md) |
+| Engineering | `engineering` | 66 | [references/divisions/engineering.md](references/divisions/engineering.md) |
+| Finance | `finance` | 5 | [references/divisions/finance.md](references/divisions/finance.md) |
+| Game Development | `game-development` | 21 | [references/divisions/game-development.md](references/divisions/game-development.md) |
+| GIS | `gis` | 13 | [references/divisions/gis.md](references/divisions/gis.md) |
+| Healthcare | `healthcare` | 3 | [references/divisions/healthcare.md](references/divisions/healthcare.md) |
+| Marketing | `marketing` | 37 | [references/divisions/marketing.md](references/divisions/marketing.md) |
+| Paid Media | `paid-media` | 7 | [references/divisions/paid-media.md](references/divisions/paid-media.md) |
+| Product | `product` | 6 | [references/divisions/product.md](references/divisions/product.md) |
+| Project Management | `project-management` | 7 | [references/divisions/project-management.md](references/divisions/project-management.md) |
+| Research | `research` | 1 | [references/divisions/research.md](references/divisions/research.md) |
+| Sales | `sales` | 9 | [references/divisions/sales.md](references/divisions/sales.md) |
+| Security | `security` | 12 | [references/divisions/security.md](references/divisions/security.md) |
+| Spatial Computing | `spatial-computing` | 6 | [references/divisions/spatial-computing.md](references/divisions/spatial-computing.md) |
+| Specialized | `specialized` | 59 | [references/divisions/specialized.md](references/divisions/specialized.md) |
+| Support | `support` | 6 | [references/divisions/support.md](references/divisions/support.md) |
+| Testing | `testing` | 9 | [references/divisions/testing.md](references/divisions/testing.md) |
+
+## 其它参考
+
+- `references/divisions/<division>.md` — 部门内所有角色（slug、名字、摘要、相对路径）
+- `references/agents/<division>/<slug>.md` — 角色原文（上游原样，未改写）
+- `references/strategy/` — 上游 strategy/（阶段 playbook、runbook、协作模板等，17 个文件）
+- `references/upstream-divisions.json` — 上游 divisions.json 原样副本
+- 仓库根 `upstream.lock.json` — 上游 commit、角色清单、内容 sha256
+
+## 来源与许可
+
+内容来自 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)（MIT，Copyright (c) 2025 AgentLand Contributors）。
+适配层（本文件、生成脚本、DSH 布局）同为 MIT。完整声明见仓库 `LICENSE` 与 `NOTICE.md`。

@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+// build.mjs — 从上游 msitarzewski/agency-agents 生成 DSH 技能包（agency-roster）。
+// 用法：
+//   node scripts/build.mjs [--upstream <dir>] [--out <dir>] [--lock <file>]
+
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
+} from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const UPSTREAM_REPO = 'https://github.com/msitarzewski/agency-agents';
+
+function argValue(flag, fallback) {
+  const i = process.argv.indexOf(flag);
+  return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+}
+
+const UPSTREAM = resolve(argValue('--upstream', process.env.AGENCY_UPSTREAM || join(REPO_ROOT, '.upstream', 'agency-agents')));
+const OUT = resolve(argValue('--out', join(REPO_ROOT, 'skills', 'agency-roster')));
+const LOCK = resolve(argValue('--lock', join(REPO_ROOT, 'upstream.lock.json')));
+
+function fail(msg) {
+  console.error('build: ' + msg);
+  process.exit(1);
+}
+
+function toPosix(p) { return p.split(sep).join('/'); }
+function sha256(buf) { return createHash('sha256').update(buf).digest('hex'); }
+
+function slugify(text) {
+  return String(text).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function parseFrontmatter(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
+  if (!m) return null;
+  const meta = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    const mm = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line);
+    if (!mm) continue;
+    let v = mm[2].trim();
+    if (v.startsWith('"') && v.endsWith('"')) {
+      try { v = JSON.parse(v); } catch { v = v.slice(1, -1); }
+    } else if (v.startsWith("'") && v.endsWith("'")) {
+      v = v.slice(1, -1).replace(/''/g, "'");
+    }
+    meta[mm[1]] = v;
+  }
+  return meta;
+}
+
+function walk(dir) {
+  const out = [];
+  for (const name of readdirSync(dir).sort()) {
+    if (name === '.git' || name === '.github') continue;
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) out.push(...walk(p));
+    else if (st.isFile()) out.push(p);
+  }
+  return out;
+}
+
+function gitOrEmpty(args) {
+  try {
+    return execFileSync('git', ['-C', UPSTREAM, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch { return ''; }
+}
+
+function stable(v) {
+  if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+  if (v && typeof v === 'object') {
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  }
+  return JSON.stringify(v);
+}
+
+function cell(s) { return String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim(); }
+function clip(s, max) {
+  const t = String(s).replace(/\s+/g, ' ').trim();
+  return t.length > max ? t.slice(0, max - 1) + '…' : t;
+}
+
+if (!existsSync(join(UPSTREAM, 'divisions.json'))) fail('上游目录无效（缺 divisions.json）：' + UPSTREAM);
+
+const divisionsJson = JSON.parse(readFileSync(join(UPSTREAM, 'divisions.json'), 'utf8'));
+const divisionEntries = Object.entries(divisionsJson.divisions || {});
+if (divisionEntries.length === 0) fail('divisions.json 没有 division');
+
+const agents = [];
+const seenSlugs = new Map();
+for (const [division, info] of divisionEntries) {
+  const dir = join(UPSTREAM, division);
+  if (!existsSync(dir)) fail('division 目录不存在：' + division);
+  const files = walk(dir).filter((f) => f.endsWith('.md') && basename(f).toLowerCase() !== 'readme.md');
+  for (const file of files) {
+    const buf = readFileSync(file);
+    const text = buf.toString('utf8');
+    const meta = parseFrontmatter(text);
+    if (!meta) fail('缺 frontmatter：' + toPosix(relative(UPSTREAM, file)));
+    const name = String(meta.name || '').trim();
+    const description = String(meta.description || '').replace(/\s+/g, ' ').trim();
+    if (!name) fail('缺 name：' + toPosix(relative(UPSTREAM, file)));
+    if (!description) fail('缺 description：' + toPosix(relative(UPSTREAM, file)));
+    const slug = slugify(name);
+    if (!slug) fail('name 无法转 slug：' + name);
+    if (seenSlugs.has(slug)) fail('slug 冲突：' + slug + '（' + seenSlugs.get(slug) + ' 与 ' + toPosix(relative(UPSTREAM, file)) + '）');
+    seenSlugs.set(slug, toPosix(relative(UPSTREAM, file)));
+    agents.push({
+      slug, name, description, division, buf,
+      source: toPosix(relative(UPSTREAM, file)),
+      reference: 'references/agents/' + division + '/' + slug + '.md',
+      bytes: buf.length,
+      sha256: sha256(buf),
+    });
+  }
+}
+
+if (agents.length === 0) fail('没有扫到任何 agent');
+
+// ---- 重建输出目录 ----
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(join(OUT, 'references', 'divisions'), { recursive: true });
+mkdirSync(join(OUT, 'references', 'agents'), { recursive: true });
+
+const byDiv = new Map(divisionEntries.map(([d]) => [d, []]));
+for (const a of agents) byDiv.get(a.division).push(a);
+
+for (const a of agents) {
+  const dest = join(OUT, a.reference);
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, a.buf);
+}
+
+for (const [division, info] of divisionEntries) {
+  const list = byDiv.get(division).slice().sort((a, b) => a.slug.localeCompare(b.slug));
+  const lines = [];
+  lines.push('# ' + cell(info.label) + ' (`' + division + '`) · ' + list.length + ' 个角色', '');
+  lines.push('> 上游目录：`' + division + '/` · 角色正文：`../agents/' + division + '/<slug>.md`', '');
+  lines.push('| 角色 | slug | 摘要 | 文件 |');
+  lines.push('|---|---|---|---|');
+  for (const a of list) {
+    lines.push('| ' + cell(a.name) + ' | `' + a.slug + '` | ' + cell(clip(a.description, 160)) + ' | [打开](../agents/' + division + '/' + a.slug + '.md) |');
+  }
+  lines.push('');
+  writeFileSync(join(OUT, 'references', 'divisions', division + '.md'), lines.join('\n'));
+}
+
+const strategySrc = join(UPSTREAM, 'strategy');
+let strategyFiles = 0;
+if (existsSync(strategySrc)) {
+  cpSync(strategySrc, join(OUT, 'references', 'strategy'), { recursive: true });
+  strategyFiles = walk(strategySrc).length;
+}
+
+writeFileSync(join(OUT, 'references', 'upstream-divisions.json'), JSON.stringify(divisionsJson, null, 2) + '\n');
+
+const commit = gitOrEmpty(['rev-parse', 'HEAD']);
+const commitDate = gitOrEmpty(['log', '-1', '--format=%cI']);
+
+const DESC = 'Agency Agents DSH 角色库：' + agents.length + ' 个专业角色、' + divisionEntries.length + ' 个部门（工程、安全、设计、营销、产品、测试、游戏等）。用户点名角色（如 frontend-developer、security-architect）、要求以专家角色工作，或需要角色清单/工作流时加载。SKILL.md 只是索引，角色正文在 references/agents/<division>/<slug>.md，按需 read。';
+
+const lines = [];
+lines.push('---');
+lines.push('name: agency-roster');
+lines.push('description: ' + JSON.stringify(DESC));
+lines.push('---');
+lines.push('');
+lines.push('# Agency Roster — DSH 角色库');
+lines.push('');
+lines.push('> 上游：[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)（MIT）· 锁定 commit `' + (commit || 'unknown') + '`。');
+lines.push('> 本文件由 `scripts/build.mjs` 生成，不要手工改；更新上游请跑 `npm run sync:upstream`。');
+lines.push('');
+lines.push('## 这是什么');
+lines.push('');
+lines.push('把 Agency Agents 的 ' + agents.length + ' 个专业角色（' + divisionEntries.length + ' 个部门）聚合成 **1 个 DSH 技能**。');
+lines.push('角色原文、部门索引、上游 strategy（playbooks / runbooks / coordination）都在 `references/` 下。');
+lines.push('');
+lines.push('## 怎么用');
+lines.push('');
+lines.push('1. 用户点名角色（如 `frontend-developer`、`security-architect`）或描述需要某领域专家时：先在「部门索引」里确定部门，打开 `references/divisions/<division>.md` 找到 slug 与文件路径。');
+lines.push('2. 用 `read` 读 `references/agents/<division>/<slug>.md`（相对本技能目录）。一次只读需要的 1–2 个角色，单个文件 1–35 KB。');
+lines.push('3. 把该角色文件的内容作为当前工作的角色指令；需要隔离上下文时，把它整段作为 `subagent` 的 `prompt`。');
+lines.push('4. 用户也可以用 `/agency-roster` 直接加载本索引。');
+lines.push('');
+lines.push('注意：`references/strategy/` 中出现的 `engineering/xxx.md` 这类路径是上游原始路径；对应文件在 `references/agents/<division>/<slug>.md`（slug 以这里的索引为准）。');
+lines.push('');
+lines.push('## 部门索引（' + divisionEntries.length + '）');
+lines.push('');
+lines.push('| 部门 | division | 角色数 | 索引文件 |');
+lines.push('|---|---|---|---|');
+for (const [division, info] of divisionEntries) {
+  lines.push('| ' + cell(info.label) + ' | `' + division + '` | ' + byDiv.get(division).length + ' | [references/divisions/' + division + '.md](references/divisions/' + division + '.md) |');
+}
+lines.push('');
+lines.push('## 其它参考');
+lines.push('');
+lines.push('- `references/divisions/<division>.md` — 部门内所有角色（slug、名字、摘要、相对路径）');
+lines.push('- `references/agents/<division>/<slug>.md` — 角色原文（上游原样，未改写）');
+lines.push('- `references/strategy/` — 上游 strategy/（阶段 playbook、runbook、协作模板等，' + strategyFiles + ' 个文件）');
+lines.push('- `references/upstream-divisions.json` — 上游 divisions.json 原样副本');
+lines.push('- 仓库根 `upstream.lock.json` — 上游 commit、角色清单、内容 sha256');
+lines.push('');
+lines.push('## 来源与许可');
+lines.push('');
+lines.push('内容来自 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents)（MIT，Copyright (c) 2025 AgentLand Contributors）。');
+lines.push('适配层（本文件、生成脚本、DSH 布局）同为 MIT。完整声明见仓库 `LICENSE` 与 `NOTICE.md`。');
+lines.push('');
+writeFileSync(join(OUT, 'SKILL.md'), lines.join('\n'));
+
+const lockBody = {
+  schema: 1,
+  generatedBy: 'dsh-agency-agents/scripts/build.mjs',
+  upstream: {
+    repository: UPSTREAM_REPO,
+    commit: commit || null,
+    commitDate: commitDate || null,
+    license: 'MIT',
+  },
+  counts: {
+    divisions: divisionEntries.length,
+    agents: agents.length,
+    strategyFiles,
+  },
+  agents: agents.map((a) => ({
+    slug: a.slug,
+    name: a.name,
+    division: a.division,
+    source: a.source,
+    reference: a.reference,
+    bytes: a.bytes,
+    sha256: a.sha256,
+  })),
+};
+
+let generatedAt = new Date().toISOString();
+if (existsSync(LOCK)) {
+  try {
+    const old = JSON.parse(readFileSync(LOCK, 'utf8'));
+    const same = old && stable(old.upstream) === stable(lockBody.upstream) && stable(old.counts) === stable(lockBody.counts) && stable(old.agents) === stable(lockBody.agents);
+    if (same && old.generatedAt) generatedAt = old.generatedAt;
+  } catch { /* 旧 lock 坏了就重写 */ }
+}
+const lock = { ...lockBody, generatedAt };
+writeFileSync(LOCK, JSON.stringify(lock, null, 2) + '\n');
+
+console.log('build: OK  divisions=' + divisionEntries.length + ' agents=' + agents.length + ' strategyFiles=' + strategyFiles + ' upstream=' + (commit || 'unknown') + ' -> ' + OUT);

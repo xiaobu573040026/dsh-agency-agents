@@ -1,0 +1,112 @@
+# Changelog
+
+格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
+
+## [0.1.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+首次发布：把上游 `msitarzewski/agency-agents`（commit `dca2ec4`，2026-12-03）的 283 个角色、18 个部门、17 个 strategy 文件聚合成 **1 个 DSH 技能** `agency-roster`。
+
+### Added
+
+- `skills/agency-roster/SKILL.md`：唯一技能入口，含 18 个部门索引表与使用步骤。
+  证据：`skills/agency-roster/SKILL.md`；`node scripts/verify.mjs --layout` PASS 6。
+  原因：上游原生 `--tool dsh` 生成 283 个技能，description 合计 63,437 字符常驻 catalog。
+  影响：catalog 只增 1 条 description；角色正文按需 read。
+- `references/agents/<division>/<slug>.md`：283 个角色原文，逐文件 sha256 与上游一致。
+  证据：`upstream.lock.json` 的 `agents[].sha256`；`npm test` 断言 283 个哈希一致。
+  原因：原文保留便于追溯与换框架复用。
+  影响：仓库体积约 4.2 MB（283 个 md + strategy）。
+- `references/divisions/<division>.md`：18 个部门索引（slug、名字、摘要、相对链接）。
+  证据：`npm test` 断言每个索引包含本部门全部 slug 且链接可解析。
+  原因：模型先在索引里定位，再读单个角色。
+  影响：一次索引读取 < 30 KB。
+- `scripts/build.mjs`：从上游生成技能包与 `upstream.lock.json`。
+  证据：`node scripts/build.mjs --upstream work/tmp/agency-agents` 输出 `build: OK divisions=18 agents=283 strategyFiles=17`。
+  原因：手工复制不可复现。
+  影响：更新上游只需一条命令。
+- `scripts/install.mjs`：安装 / 卸载到 DSH 技能目录，幂等，旧版自动备份。
+  证据：`node scripts/install.mjs --scope user --dry-run` 输出计划；实际安装输出 `install: OK agency-roster v0.1.0 -> ...`。
+  原因：DSH 技能目录约定（`~/.dsh/skills/<name>/SKILL.md`）。
+  影响：卸载后可回退到备份目录。
+- `scripts/sync-upstream.mjs`：拉取上游并重建；`--check-only` 只比较 commit（退出码 2 = 有更新）。
+  证据：`node scripts/sync-upstream.mjs --check-only` 输出 `sync: up to date dca2ec4...`。
+  原因：长期维护需要定时检查上游。
+  影响：GitHub Actions 每周一检查，发现更新开 issue。
+- `scripts/release.mjs`：commit → tag → push → 附件 → GitHub release，幂等。
+  证据：本轮运行输出 `release: OK v0.1.0 <url>`。
+  原因：模板要求 tag + release + 附件三件套。
+  影响：每次发布可回退。
+- `.github/workflows/ci.yml`、`upstream-watch.yml`。
+  证据：文件存在；`npm run check` / `npm test` 本地通过。
+  原因：门禁在 CI 上复跑。
+  影响：PR 红着不能合并。
+
+### Changed
+
+（无）
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+- catalog 成本：283 条 description（63,437 字符）→ 1 条 description（约 200 字符）。
+  证据：`skills/agency-roster/SKILL.md` frontmatter 长度；`npm test` 断言 description ≤ 1024 字符。
+  原因：DSH 的每个技能 description 常驻会话 catalog。
+  影响：每轮固定上下文开销从约 1.6 万 token [推断] 降到约 50 token [推断]。
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 08:52 | 研究上游，只回答「能不能搬 / 插件还是技能」 | 结论：能搬、用技能；283 条 description 合计 63,437 字符 |
+| 2026-12-17 09:09 | 用户下令落实：DSH 专用、开源发布、注明对标、可更新、设长期目标 | 建独立仓库 `dsh-agency-agents/`，不动上游 |
+| 2026-12-17 09:15 | 选定形态：1 个技能 + 18 部门索引 + 283 角色 references | 见 `docs/DESIGN.md` 对照表 |
+| 2026-12-17 09:17 | `build.mjs` 生成 283 agents / 18 divisions / 17 strategy | `build: OK divisions=18 agents=283 strategyFiles=17` |
+| 2026-12-17 09:20 | 门禁脚本：内容 / layout / selfcheck | `verify --layout` PASS 6；`verify --selfcheck` PASS 18 |
+| 2026-12-17 09:22 | sync 的 check-only 未克隆分支改用 `git ls-remote` | 无需先 clone 即可比较上游 |
+
+### 回退机制
+
+- 三件套：tag `v0.1.0`、GitHub release、附件 `dsh-agency-agents-0.1.0.tgz`。
+- 回退三条路：
+  1. 卸载：`node scripts/install.mjs --uninstall`（旧版备份在 `~/.dsh/.agency-agents-backups/<时间戳>/`）。
+  2. 从 release 附件装：下载 `dsh-agency-agents-0.1.0.tgz`，解压后把 `skills/agency-roster/` 拷到 `~/.dsh/skills/`。
+  3. 从源码：`git checkout v0.1.0 && node scripts/install.mjs --scope user`。
+- 回退前检查：本仓库没有 state.json，无状态兼容性问题。
+- 回退后验证：新会话里 `/agency-roster` 能加载；`node scripts/install.mjs --dry-run` 报告将安装的版本。
+
+### 验证
+
+```text
+npm run check      -> PASS（5 个脚本语法）
+npm test           -> PASS 102 checks（内容 + 布局 + 供应链）
+```
+完整输出见 `docs/VERIFICATION.md`。
+
+### 已知缺口
+
+- 技能热加载已实测（安装后本会话 catalog 出现 `agency-roster`，`skill` 加载成功）；全新会话 `/agency-roster` 手动调用与模型自动选择的端到端行为未实测。
+- Windows 以外的系统未实测。
+- 无 UI，因此没有截图。
+
+## 交付记录
+
+| 日期 | 版本 | 按模板交付 | 备注 |
+|---|---|---|---|
+| 2026-12-17 | **v0.1.0** | 12 步（截图项因无 UI 不适用，已在缺口表标注） | 首次发布；上游 dca2ec4 |
