@@ -1,4 +1,4 @@
-# 验证记录（v0.17.0 · 2026-12-17）
+# 验证记录（v0.18.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -371,6 +371,14 @@ release: --no-push，跳过 GitHub release
 ```
 
 两次输出一致，未重复建 tag、未 push、未改 release。`dist/` 被 `.gitignore` 忽略（本地中间产物），release notes 从 CHANGELOG 对应版本段正确截取。
+
+## 4z. 文档可信度门禁扩展（v0.18.0 · 2026-12-17）
+
+`test-docs.mjs` 从 7 项扩到 9 项：新增「README 本地链接全部可解析」与「README 引用的 npm run 命令都在 package.json scripts 中」。首跑即通过，确认 README 无失效链接/幽灵命令。
+
+```text
+test-docs: PASS — 9 checks（数字 7 + 链接 1 + 命令 1）
+```
 
 ## 5. 上游检查
 

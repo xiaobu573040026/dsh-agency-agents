@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.18.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：`test-docs.mjs` 从 7 项扩到 9 项，新增 README 本地链接可解析性与 npm run 命令存在性检查。技能内容不变。
+
+### Added
+
+- `test-docs.mjs` 新增 2 项：README 本地 Markdown 链接文件存在、README 引用的 `npm run <cmd>` 都在 `package.json scripts` 中。
+  证据：`npm run test:docs` → 9 PASS（原 7 + 2）；首跑即通过，无失效链接/幽灵命令。
+  原因：文档可信度此前只查数字，链接/命令失效会让用户按文档操作时失败。
+  影响：README 链接或 npm 命令写错会被 CI 立即发现。
+
+### Changed
+
+- `package.json` 0.17.1 → 0.18.0；README test:docs 说明（9 项）、VERIFICATION 4z 同步。
+  证据：全部 10 套测试 PASS（check 45 / test 151 / install 26 / check-dsh 16 / sync 5 / build 8 / build-fail 13 / releases 9 / archive 4 / docs 9）。
+  原因：新增文档门禁项属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:11 | 目标第 25 轮状态检查 | 全门禁绿；发现文档链接/命令未验证 |
+| 2026-12-17 12:12 | test-docs 加链接/命令检查 | 9 PASS；README 无失效链接/幽灵命令 |
+
+### 回退机制
+
+- 三件套：tag `v0.18.0`、GitHub release、附件 `dsh-agency-agents-0.18.0.tgz`。
+- 回退到 v0.17.1：`git checkout v0.17.1`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test          -> PASS 151 checks
+npm run test:docs -> PASS 9 checks
+npm run check:dsh -> PASS 12 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.17.1] - 2026-12-17
 
 ### 这一版改变了什么行为

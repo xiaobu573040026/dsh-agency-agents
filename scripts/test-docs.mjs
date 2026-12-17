@@ -3,7 +3,7 @@
 // 起因：多次手改 README 检查数出错（24 误写 125、供应链 21 过期、安装 25 过期），固化为自动核对。
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,6 +47,15 @@ check('README selfcheck 数一致', nSelf !== null && readmeHas(nSelf, '`npm run
 check('README layout 数一致', nLayout !== null && readmeHas(nLayout, '`npm run check:layout`'), 'expected ' + nLayout);
 check('README install 数一致', nInstall !== null && readmeHas(nInstall, '`npm run test:install`'), 'expected ' + nInstall);
 check('test-releases 自身通过', /test-releases: PASS/.test(releasesOut), releasesOut.slice(0, 120));
+
+// 文档可信度：README 本地链接存在 + npm run 引用的命令在 package.json scripts 中
+const localLinks = [...readme.matchAll(/\]\((?!https?:\/\/)([^)#]+)(?:#[^)]*)?\)/g)].map((m) => m[1]).filter((l) => l && !l.includes('<'));
+const brokenLinks = localLinks.filter((l) => !existsSync(resolve(REPO_ROOT, l)));
+check('README 本地链接全部可解析', brokenLinks.length === 0, brokenLinks.slice(0, 3).join(', '));
+const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+const referenced = [...new Set([...readme.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)].map((m) => m[1]))];
+const missingScripts = referenced.filter((s) => !(s in pkg.scripts));
+check('README 引用的 npm run 命令都存在', missingScripts.length === 0, missingScripts.join(', '));
 
 if (failures.length > 0) {
   console.error('test-docs: FAIL — ' + failures.length + ' failed / ' + passed + ' passed');
