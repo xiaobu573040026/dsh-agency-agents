@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.22.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+修复 SKILL.md 两套选角流程并存的冲突：「怎么用」旧流程（部门索引）与「自动选角」新流程（routing→index）矛盾。统一为单一流程，并加门禁防回归。技能内容变更，需重装。
+
+### Fixed
+
+- `build.mjs` 生成的 SKILL.md「怎么用」第 1 步：从「先在部门索引确定部门」改为指向「自动选角」统一流程（routing.md → index.md grep）。
+  证据：重建后 SKILL.md 只用一套选角路径；`npm test` → 152 PASS。
+  原因：批判性审查发现新旧流程并存且旧的在前，模型可能走冲突路径。
+  影响：选角规则单一真相源，不再自相矛盾。
+- `verify.mjs` 新增 1 项门禁「SKILL.md 无旧流程文本」，防止 build 重建时旧流程回归。
+  证据：verify 151 → 152 checks；`test-docs` 自动抓到 README 检查数 151→152 漂移并修正。
+
+### Changed
+
+- `package.json` 0.21.1 → 0.22.0；README/VERIFICATION 同步。
+  原因：技能内容变更属于 MINOR。
+  影响：已安装用户需 `node scripts/install.mjs --scope user` 重装以拿到新 SKILL.md。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:38 | 第 38 轮：批判性审查 SKILL.md | 发现两套选角流程冲突（旧在前） |
+| 2026-12-17 13:39 | 统一流程 + 加门禁 | verify 152；test-docs 抓到 README 数字漂移 |
+
+### 回退机制
+
+- 三件套：tag `v0.22.0`、GitHub release、附件 `dsh-agency-agents-0.22.0.tgz`。
+- 回退到 v0.21.1：`git checkout v0.21.1 && node scripts/install.mjs --scope user`（恢复旧 SKILL.md）。
+
+### 验证
+
+```text
+npm test -> PASS 152 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 flash 模型限流 12-18 09:26 重置后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.21.1] - 2026-12-17
 
 ### 这一版改变了什么行为

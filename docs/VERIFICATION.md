@@ -1,4 +1,4 @@
-# 验证记录（v0.21.1 · 2026-12-17）
+# 验证记录（v0.22.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -507,6 +507,19 @@ headless global:gemini-3.8-flash -> 400 model_unavailable（后端无此模型�
 ```
 
 最终定性：账号池已恢复健康；真正阻断是 **flash 模型级限流**（2 个 global 账号冷却至 12-18 09:26），其它模型在该后端不可用。即最初的「等 flash 配额重置」判断正确，中间 503 是账号池临时故障插曲。补跑前提 = **flash 模型限流 12-18 09:26 重置**，按 4ah 写法补跑。已试 4 个模型/多次，按 D3 停止。
+
+## 4an. 选角流程冲突修复（v0.22.0 · 2026-12-17）
+
+批判性审查 SKILL.md 发现两套选角流程并存：「怎么用」第 1 步说「先在部门索引确定部门，打开 divisions/<division>.md 找 slug」（旧），而「自动选角」说「先看 routing.md，没命中再 grep index.md」（新）——旧流程在前，是潜在冲突源。
+
+修复：`build.mjs` 生成「怎么用」第 1 步改为指向统一流程（routing → index），SKILL.md 只保留一套选角路径。新增 verify 门禁「SKILL.md 无旧流程文本」，防止 build 重建时回归。
+
+```text
+verify: PASS — 152 checks（+1 新增门禁）
+test-docs: PASS — 11 checks（自动抓到 README 检查数 151→152 的漂移）
+```
+
+技能内容变更（SKILL.md），已安装用户需重装 `node scripts/install.mjs --scope user`。
 
 ## 5. 上游检查
 

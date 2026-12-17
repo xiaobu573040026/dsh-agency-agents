@@ -146,6 +146,7 @@ if (doContent) {
     ['多角色上限 2 个', /最多选 2 个角色/],
   ];
   for (const [rname, re] of ruleChecks) check('SKILL.md 含选角规则: ' + rname, re.test(skillText));
+  check('SKILL.md 无「怎么用」旧流程（先在部门索引确定部门）', !/先在「部门索引」里确定部门/.test(skillText));
   const skillLinks = [...skillText.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/i.test(l) && !l.includes('<'));
   const badSkillLinks = skillLinks.filter((l) => !existsSync(resolve(SKILL_DIR, l)));
   check('SKILL.md 全部本地链接可解析', badSkillLinks.length === 0, badSkillLinks.slice(0, 3).join(', '));

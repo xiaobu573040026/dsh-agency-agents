@@ -215,7 +215,7 @@ lines.push('角色原文、部门索引、上游 strategy（playbooks / runbooks
 lines.push('');
 lines.push('## 怎么用');
 lines.push('');
-lines.push('1. 用户点名角色（如 `frontend-developer`、`security-architect`）或描述需要某领域专家时：先在「部门索引」里确定部门，打开 `references/divisions/<division>.md` 找到 slug 与文件路径。');
+lines.push('1. 选中角色按下方「自动选角」统一流程定位（先看 `references/routing.md`，没命中再 grep `references/index.md`）；用户点名角色（如 `frontend-developer`）时可直接 grep `references/index.md` 的 slug。');
 lines.push('2. 用 `read` 读 `references/agents/<division>/<slug>.md`（相对本技能目录）。一次只读需要的 1–2 个角色，单个文件 1–35 KB。');
 lines.push('3. 把该角色文件的内容作为当前工作的角色指令；需要隔离上下文时，把它整段作为 `subagent` 的 `prompt`。');
 lines.push('4. 用户也可以用 `/agency-roster` 直接加载本索引。');
