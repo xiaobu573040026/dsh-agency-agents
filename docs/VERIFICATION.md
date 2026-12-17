@@ -1,4 +1,4 @@
-# 验证记录（v0.20.8 · 2026-12-17）
+# 验证记录（v0.20.9 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -471,6 +471,17 @@ v0.20.7 CI（ubuntu-latest）失败：`test-releases: FAIL — 2 failed / 7 pass
 npm run test:releases -> PASS — 8 checks（39 versions，39 tag 一一对应）
 版本链核对：CHANGELOG 39 段 / tag 39 个 / 最新 0.20.7 -> 未被放宽掩盖
 ```
+
+## 4ak. headless 缺口的外部约束定性（v0.20.9 · 2026-12-17）
+
+此前假设两个 headless 反向测试只受 `global:deepseek-v4.1-flash` 模型配额阻断（429，重置 12-18 09:26）。本轮换机制探查：
+
+```text
+GET /v1/models -> 48 个模型可用（cn:glm-5.3-flash 等）
+换 cn:glm-5.3-flash 跑 headless -> 503 no_healthy_account（no_pick total=18 healthy=0）
+```
+
+结论修正：阻断不只是单模型配额，而是**网关账号池整体不可用**（flash 429 配额 / 其他模型 503 无健康账号）。已试两种机制（等配额、换模型），按 D3 不再重试第 3 个模型。补跑前提从「配额重置」修正为「网关账号池恢复」；补跑命令仍按 4ah 的 PowerShell 直接调用写法。技能内容与门禁不受影响。
 
 ## 5. 上游检查
 

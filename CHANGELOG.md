@@ -2,6 +2,52 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.9] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：探查并修正两个 headless 缺口的外部约束定性（不只是模型配额，而是网关账号池整体不可用）。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4ak：网关 /v1/models 返回 48 个模型；换 `cn:glm-5.3-flash` 得 503 `no_healthy_account`（total=18 healthy=0）；结论从「配额重置后可补跑」修正为「需网关账号池恢复」。
+  证据：Invoke-RestMethod /v1/models 输出；headless 换模型探测的 final.reason.error。
+  原因：此前只测 flash 模型 429，假设是单模型配额；换机制后发现是账号池级问题。
+  影响：剩余缺口的补跑前提更准确，不再空等单模型配额重置。
+- `package.json` 0.20.8 → 0.20.9；README/VERIFICATION 同步。
+  证据：工作区 git status 干净；上游 dca2ec4 未变；10 套门禁全绿。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:23 | 目标第 35 轮状态检查 | 上游 dca2ec4；CI success |
+| 2026-12-17 13:24 | 换机制探查 | /v1/models 48 个；GLM 换模型 503 无健康账号 |
+| 2026-12-17 13:25 | 修正缺口定性 | 从单模型配额 → 网关账号池级；按 D3 停止重试 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.9`、GitHub release、附件 `dsh-agency-agents-0.20.9.tgz`。
+- 回退到 v0.20.8：`git checkout v0.20.8`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+GET /v1/models -> 48 models
+headless cn:glm-5.3-flash -> 503 no_healthy_account
+npm test -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待网关账号池恢复后按 4ah 写法补跑（非单纯配额重置）。
+- dsh 桌面客户端交互未实测。
 ## [0.20.8] - 2026-12-17
 
 ### 这一版改变了什么行为
