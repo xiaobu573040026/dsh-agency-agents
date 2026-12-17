@@ -2,6 +2,52 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.7.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无对外行为变化：`test-install.mjs` 的 dry-run 文件数断言从硬编码 `320` 改为读取源目录实际文件数（现为 321，含新增 `references/index.md`）。
+
+### Fixed
+
+- `test-install.mjs` 在 CI 上失败：`FAIL dry-run 报告 files=320`（实际 321）。
+  证据：v0.7.0 CI run 49954916047 的 `Install script behavior tests` 步骤：`test-install: FAIL — 1 failed / 24 passed`；修复后本地 `test-install: PASS — 25 checks`。
+  原因：v0.7.0 新增 `references/index.md` 使安装文件数 320 → 321，测试里写死了 320。
+  影响：只影响测试，不影响安装行为。
+
+### Changed
+
+- `package.json` version 0.7.0 → 0.7.1；README 版本同步。
+  证据：`npm test` → 120 PASS；`npm run test:install` → 25 PASS。
+  原因：PATCH。
+  影响：技能内容不变。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:56 | 发布 v0.7.0 后 CI 失败 | run 49954916047：`FAIL dry-run 报告 files=320`（实际 321） |
+| 2026-12-17 09:57 | 把断言改为读源目录文件数 | 本地 test:install 25 PASS；verify 120 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.7.1`、GitHub release、附件 `dsh-agency-agents-0.7.1.tgz`。
+- 回退到 v0.7.0：`git checkout v0.7.0 && node scripts/install.mjs --scope user`（技能内容相同）。
+
+### 验证
+
+```text
+npm test              -> PASS 120 checks
+npm run test:install  -> PASS 25 checks
+```
+
+### 已知缺口
+
+- 同 v0.7.0：macOS 未实测；自动选角是提示词规则。
 ## [0.7.0] - 2026-12-17
 
 ### 这一版改变了什么行为

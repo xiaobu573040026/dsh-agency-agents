@@ -86,6 +86,13 @@
 | 09:55 | 生成 references/index.md；SKILL.md 改 grep 索引 | verify 120 PASS |
 | 09:56 | headless 实测 | grep index.md → read security.md → ROLE=application-security-engineer |
 
+## 目标第 9 轮补丁（2026-12-17，v0.7.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:56 | v0.7.0 CI 失败 | run 49954916047：test-install 硬编码 files=320，实际 321 |
+| 09:57 | 改为读源目录文件数 | 本地 test:install 25 PASS；verify 120 PASS |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

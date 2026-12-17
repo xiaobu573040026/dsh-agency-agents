@@ -41,7 +41,8 @@ try {
   let r = run(['--scope', 'user', '--dest', dryDest, '--dry-run']);
   check('dry-run exit 0', r.status === 0, r.status);
   check('dry-run 不创建目标目录', !existsSync(join(dryDest, 'agency-roster')));
-  check('dry-run 报告 files=320', /files=320/.test(r.out), r.out.slice(0, 200));
+  const srcFileCount = countFiles(SRC);
+  check('dry-run 报告 files=' + srcFileCount, new RegExp('files=' + srcFileCount + '\\b').test(r.out), r.out.slice(0, 200));
 
   // 2. 首次安装
   const destRoot = join(tmp, 'user', 'skills');
