@@ -2,6 +2,63 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.17.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：新增 `test-docs.mjs`（7 项）自动核对 README 声称的检查数与实测门禁输出，消除反复出现的「手改 README 数字出错」类问题；修正 README 过期数字。
+
+### Added
+
+- `scripts/test-docs.mjs`（7 项）+ CI 步骤 `README claimed numbers vs actual gates`：实测 verify/selfcheck/layout/install/releases 的检查数，与 README badge 和测试现状表逐项比对。
+  证据：`npm run test:docs` → 7 PASS；实测 test 151 / selfcheck 45 / layout 6 / install 26 / releases 27。
+  原因：同类错误反复出现（v0.9.1 数字误写、v0.16.0 批量 edit 中断留下过期数字），按 A3 从文字规则固化为门禁。
+  影响：README 数字与实测不符时 CI 立即红，不再靠人工核对。
+
+### Fixed
+
+- README 过期数字：内容 121→151、供应链 21→45、安装 25→26、releases 24→27 版本、badge checks 148→151（新增脚本后 selfcheck 自动 +3）。
+  证据：`test-docs: PASS — 7 checks`（门禁逐项比对通过）。
+  原因：每新增一个 .mjs 脚本，selfcheck 与 test 数字自动 +3，人工同步易漏。
+  影响：文档数字与实测一致。
+
+### Changed
+
+- `package.json` 0.16.0 → 0.17.0，新增 `test:docs`；README/VERIFICATION/CI 同步。
+  证据：全部 10 套测试 PASS（check 45 / test 151 / install 26 / check-dsh 16 / sync 5 / build 8 / build-fail 13 / releases 9 / archive 4 / docs 7）。
+  原因：新增文档一致性机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:58 | 目标第 23 轮状态检查 | 全门禁绿；发现 README 数字多次手改出错 |
+| 2026-12-17 11:59 | 写 test-docs.mjs | 首跑抓到 4 处过期数字；修 readmeHas 两处参数错 → 7 PASS |
+| 2026-12-17 12:00 | 接入 CI + 同步文档 | 10 套门禁全绿 |
+
+### 回退机制
+
+- 三件套：tag `v0.17.0`、GitHub release、附件 `dsh-agency-agents-0.17.0.tgz`。
+- 回退到 v0.16.0：`git checkout v0.16.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check       -> PASS 45 checks
+npm test            -> PASS 151 checks
+npm run test:docs   -> PASS 7 checks
+npm run check:dsh   -> PASS 12 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.16.0] - 2026-12-17
 
 ### 这一版改变了什么行为

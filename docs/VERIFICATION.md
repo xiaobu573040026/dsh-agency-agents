@@ -1,4 +1,4 @@
-# 验证记录（v0.16.0 · 2026-12-17）
+# 验证记录（v0.17.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -345,6 +345,17 @@ MATCH=true
 check-dsh: PASS 12 checks（本机 Windows）
 test-check-dsh: PASS 16 checks（Windows 本机 + WSL2 Ubuntu + Node 24.16.0）
 ```
+
+## 4x. README 数字声称门禁（v0.17.0 · 2026-12-17）
+
+此前多次手改 README 检查数出错（v0.9.1 把 24 误写成 125、供应链 21 过期、安装 25 过期），属同类错误反复出现。按 A3 固化为 `scripts/test-docs.mjs`（7 项）：跑 `verify` / `--selfcheck` / `--layout` / `test-install` / `test-releases`，解析实测数字，核对 README badge 与测试现状表声称。
+
+```text
+test-docs: PASS — 7 checks
+实测：npm test 151 / selfcheck 45 / layout 6 / install 26 / releases 27 版本
+```
+
+排错记录：① `readmeHas` 只取首个匹配行，开发命令段无数字导致 selfcheck 误报 → 改为所有匹配行 `.some()`；② releases 的 context 带反引号而 README 无 → 去掉反引号。两者均为 E1 参数错误，修后 7 PASS。
 
 ## 5. 上游检查
 

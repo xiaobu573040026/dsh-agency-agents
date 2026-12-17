@@ -41,3 +41,5 @@ jobs:
         run: npm run test:releases
       - name: archive byte/hash consistency tests
         run: npm run test:archive
+      - name: README claimed numbers vs actual gates
+        run: npm run test:docs
