@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.23.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+补全 SKILL.md「任务→部门表」覆盖：从 13/18 部门扩到 18/18（新增 GIS、医疗、付费媒体、空间计算、通用支持 5 条路由），并加门禁防新部门漏路由。技能内容变更，需重装。
+
+### Fixed
+
+- `build.mjs` 任务→部门表补 5 条：GIS/地图/空间数据→`gis`；医疗/临床/健康→`healthcare`；付费广告/SEM/程序化→`paid-media`；空间计算/visionOS/XR→`spatial-computing`；报表/摘要/客服/合规→`support`。
+  证据：重建后 SKILL.md 任务表覆盖 18/18 部门；`npm test` → 153 PASS。
+  原因：覆盖核对发现这 5 个部门无路由入口，相关任务只能靠 grep 兜底。
+  影响：自动选角对全部 18 部门都有明确入口。
+- `verify.mjs` 新增门禁「任务→部门表覆盖全部部门」。
+  证据：verify 152 → 153 checks；test-docs 自动抓到 README 数字漂移并修正。
+
+### Changed
+
+- `package.json` 0.22.0 → 0.23.0；README/VERIFICATION 同步。
+  原因：技能内容变更属于 MINOR。
+  影响：已安装用户需 `node scripts/install.mjs --scope user` 重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:46 | 第 39 轮：覆盖核对 | 任务表 13/18 部门，5 个无路由入口 |
+| 2026-12-17 13:47 | 补 5 条路由 + 门禁 | verify 153；覆盖 18/18 |
+
+### 回退机制
+
+- 三件套：tag `v0.23.0`、GitHub release、附件 `dsh-agency-agents-0.23.0.tgz`。
+- 回退到 v0.22.0：`git checkout v0.22.0 && node scripts/install.mjs --scope user`。
+
+### 验证
+
+```text
+npm test -> PASS 153 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 flash 限流 12-18 09:26 重置后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.22.0] - 2026-12-17
 
 ### 这一版改变了什么行为

@@ -1,4 +1,4 @@
-# 验证记录（v0.22.0 · 2026-12-17）
+# 验证记录（v0.23.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -520,6 +520,19 @@ test-docs: PASS — 11 checks（自动抓到 README 检查数 151→152 的漂�
 ```
 
 技能内容变更（SKILL.md），已安装用户需重装 `node scripts/install.mjs --scope user`。
+
+## 4ao. 任务→部门表覆盖补全（v0.23.0 · 2026-12-17）
+
+覆盖核对发现 SKILL.md 的「任务→部门表」只列 13/18 部门，以下 5 个无路由入口：`gis`、`healthcare`、`paid-media`、`spatial-computing`、`support`——这些领域任务路由表不命中，只能靠 grep index.md 兜底。
+
+修复：`build.mjs` 为这 5 个部门各补一条路由（GIS/地图、医疗/临床、付费投放、空间计算/XR、报表/客服/合规），使任务表覆盖全部 18 部门；新增 verify 门禁「任务→部门表覆盖全部部门」，防止将来新部门漏路由。
+
+```text
+verify: PASS — 153 checks（+1 覆盖门禁）
+test-docs: PASS — 11 checks（自动抓到 README 检查数 152→153 漂移）
+```
+
+技能内容变更（SKILL.md），已安装用户需重装。
 
 ## 5. 上游检查
 

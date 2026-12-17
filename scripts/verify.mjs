@@ -147,6 +147,9 @@ if (doContent) {
   ];
   for (const [rname, re] of ruleChecks) check('SKILL.md 含选角规则: ' + rname, re.test(skillText));
   check('SKILL.md 无「怎么用」旧流程（先在部门索引确定部门）', !/先在「部门索引」里确定部门/.test(skillText));
+  const routeTable = skillText.slice(skillText.indexOf('| 任务 | 先看部门 |'), skillText.indexOf('不选角：'));
+  const unrouted = divisionIds.filter((d) => !routeTable.includes('`' + d + '`'));
+  check('任务→部门表覆盖全部 ' + divisionIds.length + ' 个部门', unrouted.length === 0, unrouted.join(', '));
   const skillLinks = [...skillText.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/i.test(l) && !l.includes('<'));
   const badSkillLinks = skillLinks.filter((l) => !existsSync(resolve(SKILL_DIR, l)));
   check('SKILL.md 全部本地链接可解析', badSkillLinks.length === 0, badSkillLinks.slice(0, 3).join(', '));

@@ -42,6 +42,11 @@ description: "Agency Agents DSH 角色库：283 个专业角色、18 个部门�
 | 销售、客户、续约 | `sales` |
 | 游戏、Unity/Unreal/Godot/Roblox | `game-development` |
 | 数据分析、研究、学术 | `academic` / `research` |
+| 地理、地图、GIS、空间数据 | `gis` |
+| 医疗、临床证据、健康系统 | `healthcare` |
+| 付费广告、投放、SEM、程序化 | `paid-media` |
+| 空间计算、visionOS、XR、终端渲染 | `spatial-computing` |
+| 数据报表、执行摘要、客服支持、合规检查 | `support` |
 | 不确定 | 先看 `specialized` |
 
 不选角：纯闲聊、单步事实问答、用户明确说不需要角色。
