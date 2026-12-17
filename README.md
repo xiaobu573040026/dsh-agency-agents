@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.9.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-125-brightgreen)](docs/VERIFICATION.md)
@@ -97,7 +97,7 @@ node scripts/install.mjs --scope project     # -> <cwd>/.dsh/skills/agency-roste
 
 ```bash
 npm run build            # 从 .upstream/agency-agents 重新生成 skills/ 与 upstream.lock.json
-npm run check            # 语法门禁（7 个脚本 node --check）
+npm run check            # 供应链自检（自动覆盖 scripts/ 下全部 .mjs：语法 + 无依赖 + 无生命周期 + 无网络安装）
 npm test                 # 内容 + 布局 + 供应链门禁
 npm run check:layout     # 只跑 DSH 布局门禁
 npm run selfcheck        # 只跑供应链门禁
@@ -138,4 +138,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.9.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.9.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

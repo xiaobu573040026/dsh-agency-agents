@@ -109,6 +109,13 @@
 | 10:31 | 多角色协作段 + check-dsh 体积指标 | descriptionChars=228、referenceFiles=321、referenceBytes=4480690 |
 | 10:33 | headless 多角色实测 | ROLES=application-security-engineer, technical-writer |
 
+## 目标第 12 轮（2026-12-17，v0.9.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 10:38 | 状态检查发现 3 处不一致 | check 5/7 脚本、description rc.2、compat checks 10≠11 |
+| 10:39 | check 改走 verify --selfcheck（自动覆盖全部 .mjs）+ 修 description + --record | check 覆盖 7 脚本；compat checks=11 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

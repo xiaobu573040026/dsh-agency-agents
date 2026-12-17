@@ -2,6 +2,60 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.9.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无对外技能行为变化：修复 3 处元数据/门禁不一致。`npm run check` 改为 `node scripts/verify.mjs --selfcheck`，自动覆盖 `scripts/` 下全部 7 个 `.mjs`（此前硬编码 5 个，漏掉 `check-dsh.mjs` 与 `test-install.mjs`）；`package.json` description 从 `0.3.0-rc.2（待复验）` 更正为 `0.3.0-rc.3`；`docs/dsh-compat.json` 的 `checks` 从 10 更新为 11（与 check-dsh 当前项数一致）。
+
+### Fixed
+
+- `npm run check` 只检查 5 个脚本，README 却声称 7 个；改为走 `verify --selfcheck`（内部 `readdirSync(scripts/*.mjs)` + `node --check`，新增脚本自动纳入）。
+  证据：改动前 `package.json` check 命令硬编码 build/verify/install/sync-upstream/release 共 5 个，`scripts/` 实际有 7 个；改动后 `npm run check` 输出 `verify: PASS — 24 checks`（selfcheck 段：3 项基础 + 7 脚本×3 项，其中每项脚本含 `node --check` 语法检查）。
+  原因：v0.5.0 加 `check-dsh.mjs`、v0.3.0 加 `test-install.mjs` 时未同步 check 命令，README 已按 7 个描述，形成文档与行为不一致。
+  影响：语法门禁以后自动覆盖新脚本，不再需要手动维护脚本清单。
+- `package.json` description 的实测 DSH 版本过期（`0.3.0-rc.2（待复验）`）→ `0.3.0-rc.3`。
+  证据：`dsh --version` → `0.3.0-rc.3`；VERIFICATION 4 节已实测 rc.3。
+  原因：rc.3 实测通过后未回写 description。
+- `docs/dsh-compat.json` 记录 `checks:10`，check-dsh 当前为 11 项；重新 `--record` 更新为 11。
+  证据：`node scripts/check-dsh.mjs --record` 后 compat 记录 `checks:11`。
+
+### Changed
+
+- `package.json` version 0.9.0 → 0.9.1；README check 命令说明同步。
+  证据：`npm test` → 125 PASS；`npm run test:install` → 25 PASS。
+  原因：PATCH，元数据一致性修复。
+  影响：技能内容不变，无需重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 10:38 | 目标第 11 轮状态检查 | 发现 3 处不一致：check 只跑 5/7 脚本、description rc.2 过期、compat checks 10≠11 |
+| 2026-12-17 10:39 | check 改走 verify --selfcheck；修 description；--record 更新 compat | check 覆盖 7 脚本；compat checks=11 |
+
+### 回退机制
+
+- 三件套：tag `v0.9.1`、GitHub release、附件 `dsh-agency-agents-0.9.1.tgz`。
+- 回退到 v0.9.0：`git checkout v0.9.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check         -> PASS 24 checks（自动覆盖 scripts/ 下 7 个 .mjs 的语法/依赖/生命周期/网络）
+npm test              -> PASS 125 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 自动选角是提示词规则，已实测 5 个样本。
 ## [0.9.0] - 2026-12-17
 
 ### 这一版改变了什么行为
