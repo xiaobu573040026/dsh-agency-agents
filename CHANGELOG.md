@@ -2,6 +2,72 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.5.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+`check-dsh.mjs` 改为按 DSH 优先级扫描 4 个技能根（project `.dsh/skills` 100 → project `.agents/skills` 200 → user `$DSH_HOME/skills` 400 → user `~/.agents/skills` 500），报告生效根与被覆盖的根；新增 `--cwd <dir>` 指定项目目录。检查数 10 → 11。技能内容不变。
+
+### Added
+
+- `check-dsh.mjs` 多根扫描：`effectiveRoot` 与 `shadowedRoots` 字段；`--cwd` 参数。
+  证据：`node scripts/check-dsh.mjs` → 11 checks PASS，`effectiveRoot` rank 400；临时项目 `--scope project` 安装后 `--cwd <项目>` → `effectiveRoot` rank 100、`shadowedRoots` 含 rank 400。
+  原因：此前只检查 `$DSH_HOME/skills` 一个根；项目级安装（rank 100）存在时会被误判为「未安装」，也无法发现同名技能的覆盖关系。
+  影响：同一技能装在多个根时，输出能指出实际生效的是哪个。
+
+### Changed
+
+- `package.json` version 0.4.1 → 0.5.0；README 测试现状表（DSH 兼容 11 项）、版本同步。
+  证据：`npm test` → `verify: PASS — 115 checks`。
+  原因：新增多根机制属于 MINOR。
+  影响：旧安装不受影响。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:46 | 目标第 7 轮：状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；check:dsh 10 PASS；verify 115；test:install 25 |
+| 2026-12-17 09:47 | check-dsh 加多根扫描（中断后已恢复并验证） | 11 checks PASS；项目级场景 effectiveRoot rank 100 / shadowed rank 400 |
+
+### 回退机制
+
+- 三件套：tag `v0.5.0`、GitHub release、附件 `dsh-agency-agents-0.5.0.tgz`。
+- 回退到 v0.4.1：`git checkout v0.4.1 && node scripts/install.mjs --scope user`；技能内容相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 115 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 用户手输 `/agency-roster` 未单独逐字验证（headless 自动加载已实测，见 VERIFICATION 4b）。
 ## [0.4.1] - 2026-12-17
 
 ### 这一版改变了什么行为

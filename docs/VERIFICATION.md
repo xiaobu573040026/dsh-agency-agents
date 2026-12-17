@@ -1,4 +1,4 @@
-# 验证记录（v0.4.1 · 2026-12-17）
+# 验证记录（v0.5.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -99,7 +99,7 @@ $ node scripts/check-dsh.mjs
 check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
 ```
 
-10 项：`dsh --version`、技能根存在、`<skills>/<name>/SKILL.md` 一层结构、frontmatter name/description、18 部门索引、283 角色、与 lock 一致、无嵌套 SKILL.md。`docs/dsh-compat.json` 记录 `0.3.0-rc.3 / 2026-12-17 / pass`；未记录的版本会以退出码 2 提示重测。
+11 项（v0.5.0 起）：`dsh --version`、4 个技能根扫描并选出生效根、生效根存在、`<skills>/<name>/SKILL.md` 一层结构、frontmatter name/description、18 部门索引、283 角色、与 lock 一致、无嵌套 SKILL.md。`docs/dsh-compat.json` 记录 `0.3.0-rc.3 / 2026-12-17 / pass`；未记录的版本会以退出码 2 提示重测。
 
 ## 4f. 安装脚本行为回归（v0.3.0 新增）
 
@@ -117,7 +117,7 @@ check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
 ## 4g. DSH 安装目录读取情况（2026-12-17）
 
 - 本机 `where dsh` 指向 `%LOCALAPPDATA%\Programs\DeepSeekRuntime\resources\runtime\cli\bin\dsh.cmd`，但该目录在当前进程的文件系统视图中不存在（`Test-Path` / `fs.existsSync` 均为 false），因此无法读取 DSH 本体源码核对技能加载实现。
-- 机制兼容性改由可执行证据确认：`dsh --version`（0.3.0-rc.3）、`check:dsh` 10 项、headless 全新会话端到端（4b）、热加载（4）。
+- 机制兼容性改由可执行证据确认：`dsh --version`（0.3.0-rc.3）、`check:dsh` 11 项、headless 全新会话端到端（4b）、热加载（4）。
 
 ## 4h. 项目级安装优先级（headless 实测 · 2026-12-17）
 
@@ -131,6 +131,22 @@ final: BASE=<项目>\.dsh\skills\agency-roster | SLUG=brand-guardian
 ```
 
 结论：**项目级技能（rank 100）覆盖用户级（rank 400）**，DSH 0.3.0-rc.3 下行为与文档一致；项目级安装、发现、索引读取全链路通过。
+
+## 4i. 多技能根扫描（v0.5.0 新增 · 2026-12-17）
+
+`check-dsh.mjs` 按 DSH 优先级扫描 4 个技能根：project `.dsh/skills`(100) → project `.agents/skills`(200) → user `$DSH_HOME/skills`(400) → user `~/.agents/skills`(500)，输出生效根与被覆盖的根。
+
+```text
+$ node scripts/check-dsh.mjs
+check-dsh: PASS — 11 checks · DSH 0.3.0-rc.3
+effectiveRoot: rank 400 (user, ~/.dsh/skills), shadowedRoots: []
+
+$ node scripts/check-dsh.mjs --cwd <临时项目（--scope project 安装过）>
+effectiveRoot: rank 100 (project, <项目>/.dsh/skills)
+shadowedRoots: [ rank 400 (user, ~/.dsh/skills) ]
+```
+
+结论：同一技能同时装在项目级与用户级时，工具能指出生效的是项目级（rank 100）并列出被覆盖的用户级；与 4h 的 headless 实测一致。
 
 ## 5. 上游检查
 

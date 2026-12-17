@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // check-dsh.mjs — 每轮兼容检查：DSH 版本、技能目录布局、已安装技能是否可被 DSH 发现。
 // 用法：
-//   node scripts/check-dsh.mjs [--home <dshHome>] [--record]
+//   node scripts/check-dsh.mjs [--home <dshHome>] [--cwd <projectDir>] [--record]
+// 检查生效的技能根：project .dsh/skills(100) > project .agents/skills(200) > user $DSH_HOME/skills(400) > user ~/.agents/skills(500)
 // 退出码：0 = 兼容；2 = 发现新 DSH 版本（需要重测）；1 = 检查失败。
 
 import { spawnSync } from 'node:child_process';
@@ -16,11 +17,21 @@ function argValue(flag, fallback) { const i = args.indexOf(flag); return i !== -
 const has = (f) => args.includes(f);
 
 const DSH_HOME = resolve(argValue('--home', process.env.DSH_HOME || join(os.homedir(), '.dsh')));
+const PROJECT_CWD = resolve(argValue('--cwd', process.cwd()));
 const SKILLS_DIR = join(DSH_HOME, 'skills');
-const SKILL_DIR = join(SKILLS_DIR, 'agency-roster');
-const SKILL_MD = join(SKILL_DIR, 'SKILL.md');
 const COMPAT_FILE = join(REPO_ROOT, 'docs', 'dsh-compat.json');
 const SKILL_NAME = 'agency-roster';
+const ROOTS = [
+  { rank: 100, scope: 'project', path: join(PROJECT_CWD, '.dsh', 'skills') },
+  { rank: 200, scope: 'project', path: join(PROJECT_CWD, '.agents', 'skills') },
+  { rank: 400, scope: 'user', path: SKILLS_DIR },
+  { rank: 500, scope: 'user', path: join(os.homedir(), '.agents', 'skills') },
+];
+const presentRoots = ROOTS.filter((r) => existsSync(join(r.path, SKILL_NAME, 'SKILL.md')));
+const effectiveRoot = presentRoots.length ? presentRoots.slice().sort((a, b) => a.rank - b.rank)[0] : null;
+const ACTIVE_SKILLS_DIR = effectiveRoot ? effectiveRoot.path : SKILLS_DIR;
+const SKILL_DIR = join(ACTIVE_SKILLS_DIR, SKILL_NAME);
+const SKILL_MD = join(SKILL_DIR, 'SKILL.md');
 
 function parseFrontmatter(text) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
@@ -63,8 +74,9 @@ const v = process.platform === 'win32'
 if (v.status === 0) dshVersion = String(v.stdout || '').trim().split(/\r?\n/)[0];
 check('dsh --version 可执行', !!dshVersion, v.status === 0 ? dshVersion : (v.stderr || '').slice(0, 200));
 
-// 2. 技能发现根存在
-check('DSH 技能根存在: ' + SKILLS_DIR, existsSync(SKILLS_DIR));
+// 2. 技能发现根（按 DSH 优先级取生效根）
+check('至少一个 DSH 技能根包含 ' + SKILL_NAME, presentRoots.length > 0, presentRoots.length);
+check('生效技能根存在: ' + ACTIVE_SKILLS_DIR, existsSync(ACTIVE_SKILLS_DIR));
 check('技能目录是 <skills>/<name>/ 一层结构', existsSync(SKILL_DIR));
 check('SKILL.md 是技能目录的直接子文件', existsSync(SKILL_MD));
 
@@ -95,6 +107,8 @@ const report = {
   checkedAt: new Date().toISOString(),
   dshVersion: dshVersion || null,
   dshHome: DSH_HOME,
+  effectiveRoot: effectiveRoot ? { rank: effectiveRoot.rank, scope: effectiveRoot.scope, path: effectiveRoot.path } : null,
+  shadowedRoots: presentRoots.filter((r) => r !== effectiveRoot).map((r) => ({ rank: r.rank, scope: r.scope, path: r.path })),
   installed: existsSync(SKILL_MD),
   divisions: divisionFiles,
   agents: agentFiles,
