@@ -366,6 +366,14 @@
 | 15:14 | 试 cn realm 与 cn:deepseek | 503 no_healthy_account；子池 18/0 |
 | 15:15 | 拆解根因 | credit_floor=100；19/20 低于 floor |
 
+## 目标第 42 轮（2026-12-17，v0.24.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 15:28 | 状态检查 + 网关复探 | 全绿；阻断条件未变 |
+| 15:29 | 发现 install→check-dsh 无链式测试 | 新增 3 项 |
+| 15:30 | 双平台验证 | 29 PASS；test-docs 抓到 README 漂移 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

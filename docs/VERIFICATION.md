@@ -1,4 +1,4 @@
-# 验证记录（v0.23.2 · 2026-12-17）
+# 验证记录（v0.24.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -557,6 +557,18 @@ model_locks -> deepseek-v4.1-flash(global) total=2 locked=2(解锁 12-18 09:26)�
 ```
 
 根因链：`credit_floor=100` 把 credits<100 的 19 个账号挡在 healthy 之外 → headless 的 18 账号子池 `healthy=0`（floor=18）→ 即使换未锁定模型、换 realm 模型也返回 503。补跑前提维持 **flash 限流 12-18 09:26 重置 且 账号 credits 回到 floor 以上**。
+
+## 4ar. 安装→check-dsh 链式检查（v0.24.0 · 2026-12-17）
+
+缺口：`test-install` 验证了安装到隔离 `DSH_HOME`/`DSH_SKILLS_DIR`，`test-check-dsh` 验证了 check-dsh 对临时根的行为，但**没有一条测试把两者串起来**——即「装进隔离 home 后，兼容检查真的能读出并 PASS」。本轮补上（`test-install.mjs` 26 → 29 checks）：
+
+```text
+隔离 DSH_HOME 安装 exit 0
+check-dsh --home <隔离 home> --cwd <空项目> exit 0
+check-dsh 报告 PASS — 12 checks（fake dsh 在 PATH，CI 无真实 dsh 也能跑）
+```
+
+证据：Windows 29 checks PASS；WSL2 Ubuntu + Node 24.16.0 29 checks PASS（POSIX fake dsh 分支）；`test-docs` 自动抓到 README 安装数 26→29 漂移并修正。
 
 ## 5. 上游检查
 

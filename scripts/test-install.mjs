@@ -4,9 +4,9 @@
 
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { delimiter, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -113,6 +113,26 @@ try {
   check('DSH_SKILLS_DIR 安装 exit 0', r.status === 0, r.status);
   check('DSH_SKILLS_DIR 优先于 DSH_HOME', existsSync(join(override, 'agency-roster', 'SKILL.md')) && !existsSync(join(tmp, 'unused-home', 'skills', 'agency-roster')));
   check('DSH_SKILLS_DIR 下 references 完整', countFiles(join(override, 'agency-roster', 'references', 'agents')) === 283);
+
+  // 9. 链式：隔离 DSH_HOME 安装 -> check-dsh 以该 home 检查 -> 必须 PASS（安装与加载/兼容检查联动）
+  const chainHome = join(tmp, 'chain-home');
+  const chainProj = join(tmp, 'chain-proj');
+  r = run(['--scope', 'user'], { env: { DSH_HOME: chainHome } });
+  check('链式：隔离 DSH_HOME 安装 exit 0', r.status === 0, r.status + ' ' + r.out.slice(0, 120));
+  mkdirSync(chainProj, { recursive: true });
+  const fakeBin = join(tmp, 'fake-bin');
+  mkdirSync(fakeBin, { recursive: true });
+  if (process.platform === 'win32') {
+    writeFileSync(join(fakeBin, 'dsh.cmd'), '@echo off\necho 0.3.0-rc.3\n');
+  } else {
+    const p = join(fakeBin, 'dsh');
+    writeFileSync(p, '#!/bin/sh\necho 0.3.0-rc.3\n');
+    chmodSync(p, 0o755);
+  }
+  const cr = spawnSync(process.execPath, [join(REPO_ROOT, 'scripts', 'check-dsh.mjs'), '--home', chainHome, '--cwd', chainProj, '--agents-home', join(tmp, 'chain-agents')], { encoding: 'utf8', cwd: REPO_ROOT, env: { ...process.env, PATH: fakeBin + delimiter + (process.env.PATH || '') } });
+  const cOut = (cr.stdout || '') + (cr.stderr || '');
+  check('链式：check-dsh 对隔离 home 退出 0', cr.status === 0, cr.status + ' ' + cOut.slice(0, 160));
+  check('链式：check-dsh 报告 12 项全过', /check-dsh: PASS — 12 checks/.test(cOut), cOut.slice(0, 160));
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

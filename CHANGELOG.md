@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.24.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：补上「隔离 DSH_HOME 安装 → check-dsh 检查」的链式测试（`test-install` 26 → 29 checks），把目标要求的「实测安装与 skill 加载」两条链路串成一条可证伪的断言。
+
+### Added
+
+- `test-install.mjs` 新增 3 项链式检查：隔离 `DSH_HOME` 安装 exit 0、`check-dsh --home <隔离 home> --cwd <空项目>` exit 0、报告 `PASS — 12 checks`（PATH 里放 fake dsh，CI 无真 dsh 可跑）。
+  证据：`npm run test:install` → 29 PASS（Windows 本机 + WSL2 Ubuntu + Node 24.16.0）；`test-docs` 抓到 README 安装数 26→29 漂移并修正。
+  原因：install 与 check-dsh 各自测过，但两者串起来的路径（装完还能被兼容检查读出）从未被自动验证。
+  影响：安装链条断裂会被 CI 立即发现。
+
+### Changed
+
+- `package.json` 0.23.2 → 0.24.0；README 安装项 26→29 项、命令说明同步；VERIFICATION 4ar。
+  原因：新增测试机制属于 MINOR。
+  影响：技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 15:28 | 第 42 轮状态检查 + 网关复探 | 全绿；阻断条件未变（credits>=floor 仅 1 个 global 账号但模型锁） |
+| 2026-12-17 15:29 | 发现 install→check-dsh 无链式测试 | 新增 3 项（含 fake dsh 在 PATH） |
+| 2026-12-17 15:30 | Windows + WSL 双验 | 29 PASS；README 数字由 test-docs 抓到修正 |
+
+### 回退机制
+
+- 三件套：tag `v0.24.0`、GitHub release、附件 `dsh-agency-agents-0.24.0.tgz`。
+- 回退到 v0.23.2：`git checkout v0.23.2`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test              -> PASS 153 checks
+npm run test:install  -> PASS 29 checks
+npm run test:docs     -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 flash 模型锁 + credits floor 解除后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.23.2] - 2026-12-17
 
 ### 这一版改变了什么行为
