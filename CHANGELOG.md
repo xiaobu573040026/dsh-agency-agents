@@ -2,6 +2,50 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.7] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：补录「上游语义一致性」实测（283 sha256 与上游副本逐字节匹配、commit 号与内容双重一致）。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4ai：上游本地副本 HEAD = 远端 HEAD = lock commit `dca2ec4`，283 agent sha256 mismatched=0，副本干净。
+  证据：git rev-parse / git ls-remote / node sha256 对拍输出。
+  原因：`sync --check-only` 只比 commit 号，极端内容漂移不会被发现；补独立实证。
+  影响：上游一致性从「commit 号相同」提升到「内容逐字节相同」。
+- `package.json` 0.20.6 → 0.20.7；README/VERIFICATION 同步。
+  证据：上游 dca2ec4 未变；10 套门禁全绿。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:17 | 目标第 34 轮状态检查 | 上游 dca2ec4；CI success |
+| 2026-12-17 13:18 | 上游语义一致性核对 | HEAD 双重一致；283 sha256 mismatched=0 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.7`、GitHub release、附件 `dsh-agency-agents-0.20.7.tgz`。
+- 回退到 v0.20.6：`git checkout v0.20.6`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+上游 HEAD(local=remote=lock)=dca2ec4；283 sha256 mismatched=0
+npm test -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待配额重置（12-18 09:26）后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.20.6] - 2026-12-17
 
 ### 这一版改变了什么行为

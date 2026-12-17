@@ -1,4 +1,4 @@
-# 验证记录（v0.20.6 · 2026-12-17）
+# 验证记录（v0.20.7 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -447,6 +447,19 @@ cmd.exe /c dsh ... "<task>"   -> task 含 | > < > 被 cmd 当重定向/管道符
 ```
 
 配额仍 429（重置 12-18 09:26），脚手架无法端到端验证，故删除未验证脚本；配额恢复后按上述已验证写法手工补跑两条反向测试即可闭环。
+
+## 4ai. 上游语义一致性核对（v0.20.7 · 2026-12-17）
+
+`sync --check-only` 只比对 commit 号；极端情况下 commit 号不变而内容漂移不会被发现。本轮核对 lock 记录的 283 sha256 与本地上游副本逐字节一致：
+
+```text
+local  HEAD = dca2ec4dfad654e7e0b355786aa79566ecdeb7d1
+remote HEAD = dca2ec4dfad654e7e0b355786aa79566ecdeb7d1
+local dirty = 0
+lock agents = 283, mismatched = 0
+```
+
+结论：上游 commit 与内容双重一致，无 force-push 式漂移。技能内容不变。
 
 ## 5. 上游检查
 
