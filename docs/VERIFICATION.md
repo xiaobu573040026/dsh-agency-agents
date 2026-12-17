@@ -1,4 +1,4 @@
-# 验证记录（v0.20.3 · 2026-12-17）
+# 验证记录（v0.20.4 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -413,6 +413,12 @@ topics: dsh, dsh-skill, agency-agents, ai-agents, skills（原为空）
 ## 4ae. ABOUT.md 状态同步（v0.20.3 · 2026-12-17）
 
 RELEASE.md 第 7 步要求的 `ABOUT.md` 此前落后：门禁只写 2 套（现 10 套双平台 CI）、装载实测标 🟡（实际已 Windows/WSL/macOS 三平台 ✅）。本轮更新为当前状态并补上剩余缺口（选角反向测试待配额重置）。
+
+## 4af. 配额复检与 NOTICE 同步（v0.20.4 · 2026-12-17）
+
+按 D3「否定能力前至少试 3 个样本」复检模型配额：headless 探测再次返回 `429 / model_quota ... resets at 2026-12-18T09:26:31+08:00`，确认两个 headless 反向测试仍被外部约束阻断，不重试（E3）。
+
+同时核对 LICENSE/NOTICE：`LICENSE` 双版权（2025 AgentLand 上游 / 2026 xiaobu573040026 适配）、MIT、`package.json` license=MIT 全一致；NOTICE 第 4 点 `scripts/` 列表落后（只写 5 类），更新为含 10 套 `test-*.mjs` 的当前状态。
 
 ## 5. 上游检查
 

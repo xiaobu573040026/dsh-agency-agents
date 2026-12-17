@@ -2,6 +2,51 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.4] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：NOTICE.md 的 scripts 列表对齐当前 10 套测试脚本；复检模型配额仍被 429 阻断。技能内容不变。
+
+### Changed
+
+- `NOTICE.md` 第 4 点：`scripts/` 从 5 类泛述更新为具体脚本名 + 10 套 `test-*.mjs` 回归测试。
+  证据：文件已改；`npm run test:docs` → 11 PASS。
+  原因：NOTICE 作为许可声明文件，其变更描述应与仓库实际一致。
+  影响：许可声明与实际脚本一致。
+- `package.json` 0.20.3 → 0.20.4；README/VERIFICATION 同步。
+  证据：LICENSE/NOTICE/MIT/package.json license 全一致（已核实）；配额复检 429（重置 12-18 09:26）。
+  原因：PATCH，文档修订。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:01 | 目标第 31 轮：许可声明核对 | LICENSE/NOTICE/MIT 一致；NOTICE scripts 列表落后 |
+| 2026-12-17 13:02 | 配额复检 | 429 仍阻断（重置 12-18 09:26），不重试 |
+| 2026-12-17 13:03 | NOTICE 同步 + 发布 | test-docs 11 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.20.4`、GitHub release、附件 `dsh-agency-agents-0.20.4.tgz`。
+- 回退到 v0.20.3：`git checkout v0.20.3`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run test:docs -> PASS 11 checks
+npm test          -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待配额重置（12-18 09:26）后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.20.3] - 2026-12-17
 
 ### 这一版改变了什么行为

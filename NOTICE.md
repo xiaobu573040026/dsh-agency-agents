@@ -14,7 +14,7 @@
 1. 把上游 283 个 agent Markdown 原文复制到 `skills/agency-roster/references/agents/<division>/<slug>.md`，**未改写其内容**。
 2. 新增 `skills/agency-roster/SKILL.md` 一个 DSH 技能入口，与 `references/divisions/*.md` 18 个部门索引（聚合，避免 283 条技能 description 常驻上下文）。
 3. 复制上游 `strategy/` 到 `skills/agency-roster/references/strategy/`，作为可选的工作流参考。
-4. 新增 `scripts/`（生成、验证、安装、上游同步、发布）、`docs/`、README、ABOUT、CHANGELOG。
+4. 新增 `scripts/`（生成 `build`、兼容检查 `check-dsh`、安装 `install`、上游同步 `sync-upstream`、发布 `release`，以及 10 套回归测试 `test-*.mjs`）、`docs/`、README、ABOUT、CHANGELOG。
 
 ## 声明
 
