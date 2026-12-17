@@ -1,4 +1,4 @@
-# 验证记录（v0.20.5 · 2026-12-17）
+# 验证记录（v0.20.6 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -431,6 +431,22 @@ run 49980803263: completed / success；job check: success
 ```
 
 结论：上游更新检测在 GitHub 侧真实可运行，且无更新时不误开 issue。技能内容不变。
+
+## 4ah. 选角缺口可证伪性核实 + Windows 命令陷阱（v0.20.6 · 2026-12-17）
+
+核实两个 headless 反向测试缺口不是虚构：SKILL.md 有「不选角：纯闲聊、单步事实问答」与「路由未命中 → grep index.md」规则文本；verify 门禁覆盖二者；测试样本 `orgscript` 确实不在 routing.md 而在 index.md（理想回退样本）。
+
+尝试把反向测试固化成脚手架 `test-auto-select.mjs`，遇到 Windows 陷阱并回退（D3：同类失败 2 次换路，未在无法验证时保留半成品）：
+
+```text
+spawnSync('dsh', ...)          -> Windows 上 dsh 是 .cmd，Node 不带 shell 找不到
+cmd.exe /c dsh ... "<task>"   -> task 含 | > < > 被 cmd 当重定向/管道符，参数被截断
+已验证可行的写法：PowerShell 设 $env:WORKBUDDY_GLOBAL_API_KEY 后直接
+  dsh --profile headless --patch <patch.yml> --json --approval-policy never '<task>' 1> out.jsonl 2> err.txt
+（见 VERIFICATION 4o/4j 的实测）
+```
+
+配额仍 429（重置 12-18 09:26），脚手架无法端到端验证，故删除未验证脚本；配额恢复后按上述已验证写法手工补跑两条反向测试即可闭环。
 
 ## 5. 上游检查
 

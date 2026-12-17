@@ -2,6 +2,50 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.6] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：核实两个选角缺口描述准确可证伪，记录 Windows headless 命令陷阱；未验证的测试脚手架按 D3 回退删除。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4ah：缺口规则/样本核实（routing 无 orgscript、index 有）+ Windows `cmd.exe /c` 传 task 含 `| < >` 被截断的陷阱 + 已验证的 PowerShell 直接调用写法。
+  证据：grep/skill/verify 三方核对规则文本与样本；脚手架两次失败（node spawn 找不到 dsh.cmd；cmd.exe 参数截断）后回退。
+  原因：把缺口测试脚手架化时踩 Windows 命令陷阱；按 D3 不在无法验证时保留半成品。
+  影响：配额恢复后有明确的已验证补跑路径，不被未验证脚本误导。
+- `package.json` 0.20.5 → 0.20.6；README/VERIFICATION 同步。
+  证据：工作区 git status 干净；上游 dca2ec4 未变。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:11 | 目标第 33 轮：核实缺口 | 规则/样本/门禁三方一致，缺口可证伪 |
+| 2026-12-17 13:13 | 脚手架尝试 | Windows cmd.exe 传 task 两次失败，按 D3 回退删除 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.6`、GitHub release、附件 `dsh-agency-agents-0.20.6.tgz`。
+- 回退到 v0.20.5：`git checkout v0.20.5`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+缺口规则/样本核实 -> routing 无 orgscript、index 有、verify 覆盖
+脚手架尝试 -> 两次失败后回退（未留半成品，git status 干净）
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待配额重置（12-18 09:26）后按 4ah 已验证写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.20.5] - 2026-12-17
 
 ### 这一版改变了什么行为
