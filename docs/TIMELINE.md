@@ -78,6 +78,14 @@
 | 09:50 | build.mjs 加「自动选角」段 + description 扩写 | 重建成功；verify 115 PASS |
 | 09:51 | headless 自动选角实测 | 不点名角色：自动 skill(agency-roster) → grep engineering → ROLE=code-reviewer |
 
+## 目标第 9 轮（2026-12-17，v0.7.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:54 | 用户说「继续强化」 | 给自动选角加扁平索引 |
+| 09:55 | 生成 references/index.md；SKILL.md 改 grep 索引 | verify 120 PASS |
+| 09:56 | headless 实测 | grep index.md → read security.md → ROLE=application-security-engineer |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

@@ -24,8 +24,8 @@ description: "Agency Agents DSH 角色库：283 个专业角色、18 个部门�
 
 模型自己判断并选角，不需要用户输入 `/agency-roster` 或角色名：
 
-1. 按「任务 → 部门」表找候选部门（表只是起点；不确定时打开 1–2 个候选部门的索引看摘要）。
-2. 在部门索引里挑 1–2 个摘要与任务最接近的角色。
+1. 在 `references/index.md`（283 行扁平索引）里用 `grep` 搜任务关键词（如 `python`、`performance`、`security`、`review`），得到候选 slug；不确定时再按「任务 → 部门」表看部门索引。
+2. 从候选中挑 1–2 个摘要与任务最接近的角色；跨领域任务最多选 2 个（如前端 + 安全）。
 3. `read` 对应角色文件，把其中的工作方式、检查清单当作当前任务的补充要求。
 4. 在回复开头写一行 `（使用 agency-roster：<slug>）`，让用户知道用了哪个角色。
 
@@ -73,6 +73,7 @@ description: "Agency Agents DSH 角色库：283 个专业角色、18 个部门�
 
 ## 其它参考
 
+- `references/index.md` — **扁平索引**（283 行：slug / 角色 / 部门 / 摘要 / 文件），适合 `grep` 关键词一次定位
 - `references/divisions/<division>.md` — 部门内所有角色（slug、名字、摘要、相对路径）
 - `references/agents/<division>/<slug>.md` — 角色原文（上游原样，未改写）
 - `references/strategy/` — 上游 strategy/（阶段 playbook、runbook、协作模板等，17 个文件）

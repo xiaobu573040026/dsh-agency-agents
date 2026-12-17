@@ -1,4 +1,4 @@
-# 验证记录（v0.6.0 · 2026-12-17）
+# 验证记录（v0.7.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -159,6 +159,19 @@ FINAL ROLE=code-reviewer | WHY=... | FIX=...
 ```
 
 结论：**用户没点名角色时，模型自动加载 `agency-roster`（description 触发）→ 查部门索引 → 自己选出 `code-reviewer`**。
+
+## 4k. 扁平索引选角（headless 实测 · 2026-12-17）
+
+任务文本不提角色名、不提技能名：「帮我做一个 API 安全审计：检查这段代码里的越权风险：`function getUser(req){ return db.query("SELECT * FROM users WHERE id=" + req.query.id) }`。只输出一行：ROLE=... | HOW=... | RISK=...」
+
+```text
+CALL skill {"name":"agency-roster"}
+CALL grep {"path":"~/.dsh/skills/agency-roster/references/index.md","pattern":"security|api|penetration|threat|appsec"}
+CALL read {"file_path":"~/.dsh/skills/agency-roster/references/divisions/security.md"}
+FINAL ROLE=application-security-engineer | HOW=references/index.md + references/divisions/security.md | RISK=...
+```
+
+结论：**模型按新规则先 grep 扁平索引 `references/index.md` 定位候选，再读角色**，选到 `application-security-engineer`。
 
 ## 5. 上游检查
 

@@ -2,6 +2,76 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.7.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+新增 `references/index.md`：283 行扁平索引（slug / 角色 / 部门 / 摘要 / 文件），模型用一次 `grep` 关键词即可定位候选角色；`SKILL.md` 自动选角第 1 步改为「grep 扁平索引」，并增加「跨领域最多选 2 个角色」规则。
+
+### Added
+
+- `references/index.md`：283 行扁平索引，链接指向 `agents/<division>/<slug>.md`。
+  证据：`node scripts/build.mjs` 生成；`npm test` → 120 PASS（新增 5 项：index 存在、行数 283、全部 slug、链接可解析、链接数 283）。
+  原因：此前要逐部门打开 18 个索引文件才能找角色；扁平索引一次 grep 即可。
+  影响：选角步骤更短，模型不必猜部门。
+- `SKILL.md` 自动选角规则更新：第 1 步 grep `references/index.md`；第 2 步「跨领域最多选 2 个角色」。
+  证据：headless 实测：不点名角色 → `grep references/index.md` → `read security.md` → `ROLE=application-security-engineer`（VERIFICATION 4k）。
+  原因：用户要求继续强化自动选角。
+
+### Changed
+
+- `package.json` version 0.6.0 → 0.7.0；README 测试现状（120 checks、内容 93 项）、自动选角说明同步。
+  证据：`npm test` → `verify: PASS — 120 checks`。
+  原因：新增扁平索引属于 MINOR。
+  影响：已安装用户需重装才能拿到 index.md。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:54 | 用户说「继续强化」 | 方向：给自动选角加扁平索引，减少逐部门查找 |
+| 2026-12-17 09:55 | build.mjs 生成 references/index.md；SKILL.md 自动选角改 grep 索引 | 重建成功；verify 120 PASS |
+| 2026-12-17 09:56 | 安装 + headless 实测 | 模型 grep index.md → read security.md → ROLE=application-security-engineer |
+
+### 回退机制
+
+- 三件套：tag `v0.7.0`、GitHub release、附件 `dsh-agency-agents-0.7.0.tgz`。
+- 回退到 v0.6.0：`git checkout v0.6.0 && node scripts/install.mjs --scope user`。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check         -> PASS（7 个脚本语法）
+npm test              -> PASS 120 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 自动选角仍是提示词规则，不保证每次都对；已实测 2 个样本（code-reviewer、application-security-engineer）。
 ## [0.6.0] - 2026-12-17
 
 ### 这一版改变了什么行为

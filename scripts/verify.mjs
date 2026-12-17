@@ -112,13 +112,24 @@ if (doContent) {
     check('division 索引 ' + d + ' 链接数 == 该部门角色数', links.length === own.length, links.length + ' vs ' + own.length);
   }
   check('全部 division 索引存在', indexMissing === 0, indexMissing + ' missing');
+  const flatIndexPath = join(SKILL_DIR, 'references', 'index.md');
+  const flatText = readText(flatIndexPath);
+  check('扁平索引 references/index.md 存在', existsSync(flatIndexPath));
+  const flatRows = flatText.split(/\r?\n/).filter((l) => /^\| `[a-z0-9-]+` \|/.test(l));
+  check('扁平索引行数 == agents.length', flatRows.length === agents.length, flatRows.length + ' vs ' + agents.length);
+  const flatMissing = agents.filter((a) => !flatText.includes('`' + a.slug + '`')).length;
+  check('扁平索引包含全部 slug', flatMissing === 0, flatMissing + ' missing');
+  const flatLinks = [...flatText.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/i.test(l));
+  const badFlatLinks = flatLinks.filter((l) => !existsSync(resolve(SKILL_DIR, 'references', l)));
+  check('扁平索引链接全部可解析', badFlatLinks.length === 0, badFlatLinks.slice(0, 3).join(', '));
+  check('扁平索引链接数 == agents.length', flatLinks.length === agents.length, flatLinks.length + ' vs ' + agents.length);
   const skillLinks = [...skillText.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/i.test(l) && !l.includes('<'));
   const badSkillLinks = skillLinks.filter((l) => !existsSync(resolve(SKILL_DIR, l)));
   check('SKILL.md 全部本地链接可解析', badSkillLinks.length === 0, badSkillLinks.slice(0, 3).join(', '));
   const strategyDir = join(SKILL_DIR, 'references', 'strategy');
   const strategyCount = existsSync(strategyDir) ? walk(strategyDir).length : 0;
   check('strategy 文件数 == lock.counts.strategyFiles', !!lock && strategyCount === lock.counts.strategyFiles, strategyCount + ' vs ' + (lock && lock.counts && lock.counts.strategyFiles));
-  const leakTargets = [SKILL_MD, LOCK_PATH, join(REPO_ROOT, 'package.json'), ...divisionFiles];
+  const leakTargets = [SKILL_MD, LOCK_PATH, join(REPO_ROOT, 'package.json'), flatIndexPath, ...divisionFiles];
   const leaks = leakTargets.filter((f) => /[A-Za-z]:[\\/]+Users[\\/]|SGY666/i.test(readText(f)));
   check('生成文档不含本机绝对路径', leaks.length === 0, leaks.join(', '));
   for (const f of ['README.md', 'ABOUT.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md']) {

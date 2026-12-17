@@ -1,10 +1,10 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.7.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
-[![tests](https://img.shields.io/badge/checks-107-brightgreen)](docs/VERIFICATION.md)
+[![tests](https://img.shields.io/badge/checks-120-brightgreen)](docs/VERIFICATION.md)
 [![skills](https://img.shields.io/badge/skills-1-orange)](skills/agency-roster/SKILL.md)
 
 > 🎯 把 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) 的 283 个角色聚合成 **1 个 DSH 技能**，按需读取角色原文。
@@ -67,7 +67,7 @@ skills/agency-roster/
 
 模型会先读部门索引，再 `read` 对应角色文件；需要隔离上下文时，把角色文件整段作为 `subagent` 的 prompt。
 
-**自动选角**：用户没点名角色时，`SKILL.md` 的「自动选角」规则会让模型按任务 → 部门表自己选 1–2 个角色，并在回复开头标注 `（使用 agency-roster：<slug>）`。已实测：不点名角色的新会话里，模型自动加载 `agency-roster` → grep 部门索引 → 选 `code-reviewer`（见 `docs/VERIFICATION.md` 4j）。
+**自动选角**：用户没点名角色时，`SKILL.md` 的「自动选角」规则会让模型先 `grep` `references/index.md`（283 行扁平索引：slug / 角色 / 部门 / 摘要 / 文件）找候选，再 `read` 对应角色文件，并在回复开头标注 `（使用 agency-roster：<slug>）`。已实测：不点名角色的新会话里，模型自动加载 `agency-roster` → grep 扁平索引 → 选 `application-security-engineer`（见 `docs/VERIFICATION.md` 4k）。
 
 ## 📥 安装
 
@@ -111,7 +111,7 @@ npm run test:install     # install.mjs 行为回归（临时目录，22 项）
 | 门禁 | 命令 | 结果 |
 |---|---|---|
 | 语法 | `npm run check` | ✅ 6 个脚本 |
-| 内容 | `npm test` | ✅ 80 项检查（283 个 sha256、18 个索引、链接可解析、无本机路径） |
+| 内容 | `npm test` | ✅ 93 项检查（283 个 sha256、18 个部门索引、扁平索引、链接可解析、无本机路径） |
 | 布局 | `npm run check:layout` | ✅ 6 项（唯一 SKILL.md、kebab-case、链接不越界） |
 | 供应链 | `npm run selfcheck` | ✅ 21 项（0 依赖、无安装脚本、仅 node: import） |
 | DSH 兼容 | `npm run check:dsh` | ✅ 11 项 · DSH 0.3.0-rc.3（版本、4 个技能根扫描/生效根、布局、18 索引、283 角色、与 lock 一致） |
@@ -136,4 +136,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.6.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.7.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

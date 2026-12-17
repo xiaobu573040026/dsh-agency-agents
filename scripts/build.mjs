@@ -151,6 +151,21 @@ for (const [division, info] of divisionEntries) {
   writeFileSync(join(OUT, 'references', 'divisions', division + '.md'), lines.join('\n'));
 }
 
+// 扁平索引：一次 grep 定位候选角色，避免逐部门翻索引
+{
+  const flat = [];
+  flat.push('# 角色扁平索引（' + agents.length + '）', '');
+  flat.push('> 用法：用 `grep` 搜这个文件的任务关键词（如 `python`、`performance`、`security`、`review`）得到候选 slug，再 `read` 对应角色文件。');
+  flat.push('> 路径相对于技能目录；链接为 `references/agents/<division>/<slug>.md`。', '');
+  flat.push('| slug | 角色 | 部门 | 摘要 | 文件 |');
+  flat.push('|---|---|---|---|---|');
+  for (const a of agents.slice().sort((x, y) => x.division.localeCompare(y.division) || x.slug.localeCompare(y.slug))) {
+    flat.push('| `' + a.slug + '` | ' + cell(a.name) + ' | `' + a.division + '` | ' + cell(clip(a.description, 100)) + ' | [打开](agents/' + a.division + '/' + a.slug + '.md) |');
+  }
+  flat.push('');
+  writeFileSync(join(OUT, 'references', 'index.md'), flat.join('\n'));
+}
+
 const strategySrc = join(UPSTREAM, 'strategy');
 let strategyFiles = 0;
 if (existsSync(strategySrc)) {
@@ -192,8 +207,8 @@ lines.push('## 自动选角（用户没点名角色时）');
 lines.push('');
 lines.push('模型自己判断并选角，不需要用户输入 `/agency-roster` 或角色名：');
 lines.push('');
-lines.push('1. 按「任务 → 部门」表找候选部门（表只是起点；不确定时打开 1–2 个候选部门的索引看摘要）。');
-lines.push('2. 在部门索引里挑 1–2 个摘要与任务最接近的角色。');
+lines.push('1. 在 `references/index.md`（' + agents.length + ' 行扁平索引）里用 `grep` 搜任务关键词（如 `python`、`performance`、`security`、`review`），得到候选 slug；不确定时再按「任务 → 部门」表看部门索引。');
+lines.push('2. 从候选中挑 1–2 个摘要与任务最接近的角色；跨领域任务最多选 2 个（如前端 + 安全）。');
 lines.push('3. `read` 对应角色文件，把其中的工作方式、检查清单当作当前任务的补充要求。');
 lines.push('4. 在回复开头写一行 `（使用 agency-roster：<slug>）`，让用户知道用了哪个角色。');
 lines.push('');
@@ -226,6 +241,7 @@ for (const [division, info] of divisionEntries) {
 lines.push('');
 lines.push('## 其它参考');
 lines.push('');
+lines.push('- `references/index.md` — **扁平索引**（' + agents.length + ' 行：slug / 角色 / 部门 / 摘要 / 文件），适合 `grep` 关键词一次定位');
 lines.push('- `references/divisions/<division>.md` — 部门内所有角色（slug、名字、摘要、相对路径）');
 lines.push('- `references/agents/<division>/<slug>.md` — 角色原文（上游原样，未改写）');
 lines.push('- `references/strategy/` — 上游 strategy/（阶段 playbook、runbook、协作模板等，' + strategyFiles + ' 个文件）');
