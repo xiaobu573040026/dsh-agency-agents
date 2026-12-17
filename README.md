@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.10.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.10.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-125-brightgreen)](docs/VERIFICATION.md)
@@ -131,7 +131,7 @@ npm run test:install     # install.mjs 行为回归（临时目录，22 项）
 | 项目级安装优先级 | ✅ 已实测 | 临时项目 `--scope project` 安装后 headless 新会话加载到 `<项目>/.dsh/skills/agency-roster`（rank 100 覆盖用户级 rank 400，见 VERIFICATION 4h） |
 | 角色内容质量 | ⚠️ 未审校 | 283 个角色原文照搬上游，个别内容有拼装痕迹（如 frontend-developer 混入 Editor Integration 段落），当参考可以，当权威不行。 |
 | 无 UI / 无插件 | ✅ 有意 | 本仓库是纯技能包，不做插件；做浏览/安装 UI 是另一个项目。 |
-| macOS | 🟡 CI 覆盖 | CI 新增 `macos-latest` matrix job 跑 check/test/test:install；本机无 macOS，脚本走 POSIX 分支已由 Linux 覆盖。首次运行结论见 `docs/VERIFICATION.md` 4n。 |
+| macOS | ✅ 脚本层已实测 | CI `macos-latest` runner（macOS 26 arm64 / Darwin / Node 20.20.2）：check 24 + test 125 + test:install 25 全 PASS，job success（见 `docs/VERIFICATION.md` 4n）。桌面客户端交互未实测。 |
 
 ## 📄 许可
 
@@ -139,4 +139,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.10.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.10.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

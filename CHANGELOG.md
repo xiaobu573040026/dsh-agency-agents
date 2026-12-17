@@ -2,6 +2,53 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.10.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：补录 macOS CI 实测证据，把长期挂着的「macOS 未实测」缺口标记为「脚本层已实测」。首跑 run 49961512910 的 macOS job 排队未获 runner；后续 run 49963010729 成功在 macos-26-arm64 上跑完 check/test/test:install 全绿。
+
+### Changed
+
+- `docs/VERIFICATION.md` 4n：从「CI 排队中（未验证）」改为实证记录（runner=macos-latest、node=v20.20.2、platform=Darwin、check 24 / test 125 / test:install 25 PASS、job success，附 job URL）。
+  证据：GitHub Actions job 154002594050 日志，2026-12-17T02:53:22Z~02:53:38Z。
+  原因：v0.10.0 的 macOS job 首跑排队，本轮在后续 run 拿到真实 runner 与结果。
+  影响：缺口表 macOS 行从 🟡 改为 ✅（脚本层）。
+- `package.json` version 0.10.0 → 0.10.1；README 版本与缺口表同步。
+  证据：`npm test` → 125 PASS。
+  原因：PATCH，仅文档与版本同步。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 10:48 | 目标第 13 轮检查 | macOS job 49961512910 仍 queued；改用查后续 run 而非继续等 |
+| 2026-12-17 10:49 | run 49963010729 的 macOS job success | job 154002594050：Darwin / macos-26-arm64 / Node 20.20.2；check 24 + test 125 + test:install 25 PASS |
+| 2026-12-17 10:50 | 补录 4n、更新缺口表、发版 | 缺口 macOS → ✅ 脚本层已实测 |
+
+### 回退机制
+
+- 三件套：tag `v0.10.1`、GitHub release、附件 `dsh-agency-agents-0.10.1.tgz`。
+- 回退到 v0.10.0：`git checkout v0.10.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+macOS CI job 154002594050 -> success (Darwin, macos-26-arm64, Node 20.20.2)
+npm run check  -> PASS 24 checks（macOS）
+npm test       -> PASS 125 checks（macOS）
+npm run test:install -> PASS 25 checks（macOS）
+```
+
+### 已知缺口
+
+- macOS 桌面客户端（dsh GUI）交互未实测（CI 只覆盖脚本层）。
+- 自动选角是提示词规则，已实测 5 个样本。
 ## [0.10.0] - 2026-12-17
 
 ### 这一版改变了什么行为

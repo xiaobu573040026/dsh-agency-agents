@@ -1,4 +1,4 @@
-# 验证记录（v0.10.0 · 2026-12-17）
+# 验证记录（v0.10.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -202,19 +202,22 @@ FINAL ROLES=application-security-engineer, technical-writer | FILES=... | RISK=.
 
 结论：**模型按「多角色协作」规则选了 2 个角色（安全 + 文档），并各读对应角色文件**。
 
-## 4n. macOS CI 覆盖（v0.10.0 · 2026-12-17）
+## 4n. macOS CI 覆盖（v0.10.1 补录 · 2026-12-17）
 
-CI matrix 增加 `macos-latest`，每次 push 跑 check/test/test:install。
+CI matrix 增加 `macos-latest`，每次 push 跑 check/test/test:install。首跑 run 49961512910 的 macOS job 排队 >8 分钟未获 runner；后续 run 49963010729 成功取得 macOS runner 并完成门禁。
+
+证据（job 154002594050 日志，`https://github.com/xiaobu573040026/dsh-agency-agents/actions/runs/49963010729/job/154002594050`）：
 
 ```text
-$ gh api repos/xiaobu573040026/dsh-agency-agents/actions/runs/49961512910/jobs
-{"name":"verify (ubuntu-latest)", "conclusion":"success", "status":"completed"}
-{"name":"verify (macos-latest)", "conclusion":null, "status":"queued"}   # 首跑排队 >8 分钟未获 runner
+2026-12-17T02:53:22Z macOS / Image: macos-26-arm64
+runner=macos-latest node=v20.20.2 platform=Darwin
+Run npm run check       -> verify: PASS — 24 checks
+Run npm test            -> verify: PASS — 125 checks
+Run npm run test:install -> test-install: PASS — 25 checks
+conclusion: success
 ```
 
-结论：matrix 机制已生效（两个 job 均被创建，Linux job 成功）；macOS job 因 GitHub 免费账户 runner 排队延迟，首跑结论**尚未取得**。后台任务在 runner 分配后把结论写入 `work/tmp/macos-ci-result.txt`，下一轮补录。
-
-诚实标签：macOS 脚本层覆盖 = **CI 排队中（未验证）**；POSIX 分支由 Linux（WSL + CI）实测覆盖。
+结论：**macOS 脚本层已实测通过**（真实 Darwin/arm64 runner，Node 20.20.2）。本机无 macOS，覆盖范围是安装/构建/门禁/供应链自检等脚本行为；`dsh` 桌面客户端在 macOS 上的交互仍未实测。
 
 ## 5. 上游检查
 
