@@ -37,3 +37,5 @@ jobs:
         run: npm run test:build
       - name: release chain consistency tests
         run: npm run test:releases
+      - name: archive byte/hash consistency tests
+        run: npm run test:archive

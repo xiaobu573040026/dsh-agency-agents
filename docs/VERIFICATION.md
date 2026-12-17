@@ -1,4 +1,4 @@
-# 验证记录（v0.14.1 · 2026-12-17）
+# 验证记录（v0.14.2 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -298,6 +298,21 @@ CHANGELOG             -> 22 个版本段，回退机制/验证/时间线/已知�
 固化为 `scripts/test-releases.mjs`（9 项）：tag 集合 == CHANGELOG 版本集合、package 版本在顶部且有 tag、每版四要素齐全、附件命名可推导。
 
 注意：`actions/checkout@v5` 默认 `fetch-depth: 1` **不拉 tag**（本地 `git clone --depth 1` 会带 tag，模拟失真）。v0.14.0 的 CI 因此失败（`存在至少 1 个 tag — 0`，run 49967806178）；已给 checkout 加 `fetch-depth: 0` 修复，v0.14.1 的 run 49968025399 双平台（ubuntu-latest + macos-latest）均 success，门禁读到 24 个 tag。
+
+## 4u. 发布归档字节一致性与回退实测（v0.14.2 · 2026-12-17）
+
+本轮实测「回退到历史版本」承诺：下载 v0.13.0 附件 → 解压 → 用附件内脚本安装 → 跑其 verify。**发现真问题**：
+
+```text
+$ tar -xzf dsh-agency-agents-0.13.0.tgz && node scripts/verify.mjs
+FAIL 全部 agent reference sha256 与 lock 一致 — 283 mismatched
+诊断：tgz 内 code-reviewer.md = 3152 字节 / CRLF 76；lock 记 3076 字节 / LF（差 76 个 CR）
+根因：core.autocrlf=true（Windows 默认）+ git archive 应用它 -> 归档内 LF 被转 CRLF，lock 哈希基于 LF
+```
+
+修复：新增 `.gitattributes`（`* text=auto eol=lf` 等），让 `git archive` 产出 LF 字节。验证：提交后 `git archive HEAD` 内 code-reviewer.md = 3076 字节 / CRLF 0 / sha 与 lock **match=true**。
+
+固化：`scripts/test-archive.mjs`（4 项）：真实 `git archive` 打临时包 → 解调 lock 中 283 角色文件逐一验 sha256 与字节数 + `.gitattributes` 声明检查。`npm run test:archive` → 4 PASS。
 
 ## 5. 上游检查
 

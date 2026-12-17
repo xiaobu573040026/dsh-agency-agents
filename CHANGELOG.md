@@ -2,6 +2,66 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.14.2] - 2026-12-17
+
+### 这一版改变了什么行为
+
+修复「回退到历史附件」的实际缺陷：Windows `core.autocrlf=true` 使 `git archive` 产出的 tgz 内文件变 CRLF，与 lock 的 LF 哈希失配（283 mismatched）。新增 `.gitattributes` 强制 LF 归档 + 4 项归档层门禁。技能内容（LF 版本）不变。
+
+### Fixed
+
+- 历史附件内字节与 lock sha256 失配（实测 v0.13.0 附件：283 mismatched；code-reviewer.md 3152 CRLF vs lock 3076 LF）。
+  证据：下载 v0.13.0 tgz → 用附件内 install.mjs 安装成功（283 角色文件）→ 其 verify.mjs 报 283 mismatched；tgz 内字节诊断确认 CRLF 76 个。
+  原因：Windows 全局 `core.autocrlf=true`，`git archive` 应用它把 LF 转 CRLF，而 lock 哈希基于 LF。仓库此前无 `.gitattributes`。
+  影响：所有历史 Windows 产出的附件存在此问题（回退后 verify 会红）；本版起的附件字节与 lock 一致。
+- 新增 `.gitattributes`：`* text=auto eol=lf` + 各文本类型显式 `eol=lf`，二进制类型标 binary。
+  证据：提交后 `git archive HEAD` 内 code-reviewer.md = 3076 字节 / CRLF 0 / sha256 与 lock match=true。
+
+### Added
+
+- `scripts/test-archive.mjs`（4 项）+ CI 步骤 `archive byte/hash consistency tests`：真实 `git archive` 临时包，解调 283 角色文件逐一验 sha256/字节数，验 `.gitattributes` 的 eol=lf。
+  证据：`npm run test:archive` → 4 PASS。
+  原因：verify 只检查工作区，不检查发布产物；归档层此前无门禁。
+  影响：附件字节失真会在 CI 阶段被阻断。
+
+### Changed
+
+- `package.json` 0.14.1 → 0.14.2，新增 `test:archive`；README/VERIFICATION/CI 同步。
+  证据：`npm run check` → 39 checks；`npm test` → 145 checks；全部 8 套测试 PASS。
+  原因：PATCH，发布产物修复。
+  影响：已安装技能（工作区 LF 版本）不受影响，无需重装。
+
+### Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:31 | 目标第 20 轮回退实测 | v0.13.0 附件安装成功但 verify 283 mismatched |
+| 2026-12-17 11:32 | 根因定位 | tgz 内 CRLF 76 / 3152 字节；core.autocrlf=true + git archive |
+| 2026-12-17 11:33 | 加 .gitattributes | archive 3076 字节 / LF / sha 与 lock match=true |
+| 2026-12-17 11:34 | 固化 test-archive.mjs | 4 PASS；接入 CI |
+
+### 回退机制
+
+- 三件套：tag `v0.14.2`、GitHub release、附件 `dsh-agency-agents-0.14.2.tgz`（本版起归档字节与 lock 一致）。
+- 回退到 v0.14.1：`git checkout v0.14.1`（技能内容相同，无需重装；旧附件 verify 会因 CRLF 报 283 mismatched，属已知历史问题）。
+
+### 验证
+
+```text
+npm run check       -> PASS 39 checks
+npm test            -> PASS 145 checks
+npm run test:archive-> PASS 4 checks（归档层）
+git archive HEAD    -> LF 字节，283 sha256 与 lock 全 match
+```
+
+### 已知缺口
+
+- 历史版本附件（v0.14.1 及以前）的 CRLF 问题仅从本版起修复；若需旧版可验证附件，用 `git checkout <tag>` 后本地 `git archive`（已带 .gitattributes 的 HEAD 需重新生成）。
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑。
 ## [0.14.1] - 2026-12-17
 
 ### 这一版改变了什么行为

@@ -193,6 +193,15 @@
 | 11:27 | v0.14.0 CI 失败 | checkout 默认不带 tag → test-releases 报 0 |
 | 11:28 | checkout 加 fetch-depth: 0 | 本地模拟失真已记录（E3），待 CI 复跑 |
 
+## 目标第 20 轮（2026-12-17，v0.14.2）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:31 | 回退实测 | v0.13.0 附件安装成功但 verify 283 mismatched |
+| 11:32 | 根因 | tgz 内 CRLF 76 / 3152 字节；core.autocrlf=true + git archive |
+| 11:33 | .gitattributes | archive 3076 字节 / LF / sha match=true |
+| 11:34 | test-archive.mjs | 4 PASS；接入 CI |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
