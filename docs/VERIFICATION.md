@@ -1,4 +1,4 @@
-# 验证记录（v0.23.1 · 2026-12-17）
+# 验证记录（v0.23.2 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -545,6 +545,18 @@ accounts=20 healthy=20；limited models = deepseek-v4.1-flash(until 12-18 09:26:
 ```
 
 新发现：`/status` 的 20 个 healthy 账号与 headless 实际使用的子池不是同一个——headless 子池 `no_pick total=18 healthy=0`（floor=18 顶满，无可用账号）。因此换「未被限流」的模型也无效；补跑前提仍是 **deepseek-v4.1-flash 限流 12-18 09:26 重置**（届时该子池应有健康账号）。已多机制实测，按 D3 停止重试。
+
+## 4aq. headless no_pick 根因确认（credit_floor，v0.23.2 · 2026-12-17）
+
+4ap 的「headless 子池 18 个全不健康」进一步拆解为数值原因：
+
+```text
+/v1/status -> credit_floor=100；accounts=20 中 credits>=100 仅 1 个（global:190，另有 global:99/cn:96/cn:92/cn:89）
+model_locks -> deepseek-v4.1-flash(global) total=2 locked=2(解锁 12-18 09:26)；hy4flash-free(cn) 18 中 10 locked、8 servable
+换 cn:deepseek-v4.1-flash 跑 headless -> 503 no_healthy_account（no_pick total=18 healthy=0 floor=18）
+```
+
+根因链：`credit_floor=100` 把 credits<100 的 19 个账号挡在 healthy 之外 → headless 的 18 账号子池 `healthy=0`（floor=18）→ 即使换未锁定模型、换 realm 模型也返回 503。补跑前提维持 **flash 限流 12-18 09:26 重置 且 账号 credits 回到 floor 以上**。
 
 ## 5. 上游检查
 

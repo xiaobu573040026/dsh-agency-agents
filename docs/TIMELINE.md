@@ -358,6 +358,14 @@
 | 15:07 | 接手并发布 v0.23.0 | 提交 8 文件；CI success；重装 0.23.0 |
 | 15:08 | 网关复探 | 20 healthy；flash 限流 12-18 09:26；minimax 503 子池 no_pick 18/0 |
 
+## 目标第 39 轮续（2026-12-17，v0.23.2）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 15:13 | 复探 /status | 20 accounts；limited=flash(09:26) |
+| 15:14 | 试 cn realm 与 cn:deepseek | 503 no_healthy_account；子池 18/0 |
+| 15:15 | 拆解根因 | credit_floor=100；19/20 低于 floor |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

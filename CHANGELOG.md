@@ -2,6 +2,51 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.23.2] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：headless no_pick 根因确认到数值——`credit_floor=100` 挡住 19/20 账号，加上 flash 模型锁，导致子池 healthy=0。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4aq：`/v1/status` 显示 `credit_floor=100`，20 个账号中仅 1 个 credits>=100（global:190、global:99、cn:96、cn:92、cn:89 等）；另 `hy4flash-free` 在 cn realm 10/18 被锁。换 `cn:deepseek-v4.1-flash` 仍 503 `no_pick total=18 healthy=0 floor=18`。
+  证据：/status 的 credit_floor、credits 分布与 model_locks；headless 探测 final.reason.error。
+  原因：4ap 只定性「子池 18 个不健康」，没有数值根因；本轮拆解到 floor 阈值。
+  影响：补跑前提明确为 flash 锁重置 + 账号 credits 回到 floor 以上。
+- `package.json` 0.23.1 → 0.23.2；README/VERIFICATION 同步。
+  证据：工作区干净；上游 dca2ec4 未变；10 套门禁全绿。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 15:13 | 复探 /status | 20 accounts；limited=flash(09:26) 与 hy4flash-free |
+| 2026-12-17 15:14 | 试 cn:deepseek-v4.1-flash 与 cn realm 隔离 | 503 no_healthy_account；子池 18/0 floor=18 |
+| 2026-12-17 15:15 | 拆解根因 | credit_floor=100；19/20 账号 credits<100；hy4flash-free cn 10/18 locked |
+
+### 回退机制
+
+- 三件套：tag `v0.23.2`、GitHub release、附件 `dsh-agency-agents-0.23.2.tgz`。
+- 回退到 v0.23.1：`git checkout v0.23.1`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test -> PASS 153 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 deepseek-v4.1-flash 限流 12-18 09:26 重置且账号 credits 回到 credit_floor(100) 以上后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.23.1] - 2026-12-17
 
 ### 这一版改变了什么行为
