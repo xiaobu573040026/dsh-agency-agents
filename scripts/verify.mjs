@@ -124,6 +124,16 @@ if (doContent) {
   for (const f of ['README.md', 'ABOUT.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md']) {
     check('文档存在: ' + f, existsSync(join(REPO_ROOT, f)));
   }
+  const readmeText = readText(join(REPO_ROOT, 'README.md'));
+  const changelogText = readText(join(REPO_ROOT, 'CHANGELOG.md'));
+  check('README 版本 badge 与 package.json 一致', readmeText.includes('version-' + pkg.version + '-'), pkg.version);
+  check('README 当前版本与 package.json 一致', readmeText.includes('当前 **v' + pkg.version + '**'), pkg.version);
+  const topVersion = /^## \[([0-9]+\.[0-9]+\.[0-9]+)\]/m.exec(changelogText);
+  check('CHANGELOG 顶部版本 == package.json', !!topVersion && topVersion[1] === pkg.version, topVersion ? topVersion[1] : 'none');
+  let compat = null;
+  try { compat = JSON.parse(readText(join(REPO_ROOT, 'docs', 'dsh-compat.json'))); } catch { /* 断言下面报 */ }
+  check('docs/dsh-compat.json 可解析且 schema == 1', !!compat && compat.schema === 1);
+  check('dsh-compat.json 至少 1 条实测记录', !!compat && Array.isArray(compat.tested) && compat.tested.length > 0);
 }
 
 if (doLayout) {

@@ -32,6 +32,14 @@
 | 09:38 | 修 Windows DEP0190（shell:true + args） | 无警告 |
 | 09:39 | WSL 复跑 verify | PASS 107 |
 
+## 目标第 3 轮（2026-12-17，v0.2.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:37 | 状态检查 | DSH 0.3.0-rc.3 未变；上游 dca2ec4；check:dsh 10 PASS；verify 107 |
+| 09:37 | 手动触发 upstream-watch | run 49952255925 success；v4 action Node 20 弃用警告 |
+| 09:40 | 版本一致性门禁 5 项 + action 升 v5 | verify 112 PASS |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

@@ -2,6 +2,72 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.2.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无对外行为变化：门禁更严格（版本一致性 + 兼容记录存在性），CI action 升级到 v5 消除弃用警告。技能内容不变。
+
+### Added
+
+- `verify.mjs` 新增 5 项一致性检查：README 版本 badge == package.json、README「当前版本」== package.json、CHANGELOG 顶部版本 == package.json、`docs/dsh-compat.json` 可解析且 schema 1、至少 1 条实测记录。
+  证据：`npm test` → 107 → 112 checks。
+  原因：版本号散落在 4 个文件，靠手改容易漂移；此前没有门禁。
+  影响：改版本忘同步 README/CHANGELOG 会直接红。
+
+### Changed
+
+- `.github/workflows/ci.yml`、`upstream-watch.yml`：`actions/checkout@v4` → `@v5`，`actions/setup-node@v4` → `@v5`。
+  证据：upstream-watch 手动触发 run 49952255925 的 annotation：Node.js 20 已弃用，v4 action 被强制运行在 Node 24。
+  原因：消除 CI 弃用警告。
+  影响：workflow 行为不变。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:37 | 目标第 3 轮状态检查 | DSH 0.3.0-rc.3 未变；上游 dca2ec4；check:dsh PASS 10；verify 107 |
+| 2026-12-17 09:37 | 手动触发 upstream-watch 验证工作流 | run 49952255925 success（9s）；发现 v4 action 的 Node 20 弃用警告 |
+| 2026-12-17 09:40 | 加版本一致性门禁 5 项；action 升 v5 | verify 112 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.2.1`、GitHub release、附件 `dsh-agency-agents-0.2.1.tgz`。
+- 回退到 v0.2.0：`git checkout v0.2.0 && node scripts/install.mjs --scope user`；技能内容相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check      -> PASS（6 个脚本语法）
+npm test           -> PASS 112 checks
+npm run check:dsh  -> PASS 10 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 用户手输 `/agency-roster` 未单独逐字验证（headless 自动加载已实测，见 VERIFICATION 4b）。
 ## [0.2.0] - 2026-12-17
 
 ### 这一版改变了什么行为
