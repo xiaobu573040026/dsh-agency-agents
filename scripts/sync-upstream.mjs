@@ -3,6 +3,7 @@
 // 用法：
 //   node scripts/sync-upstream.mjs [--upstream <dir>] [--ref main]
 //   node scripts/sync-upstream.mjs --check-only   （上游有更新时退出码 2）
+//   --remote <url> / --lock <file> 可覆盖远端与 lock 路径（供自动化回归测试注入本地假远端）
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,8 +19,8 @@ const upstream = resolve(argValue('--upstream', process.env.AGENCY_UPSTREAM || j
 const ref = argValue('--ref', 'main');
 const checkOnly = has('--check-only');
 const forceBuild = has('--force-build');
-const REMOTE = 'https://github.com/msitarzewski/agency-agents.git';
-const LOCK = join(REPO_ROOT, 'upstream.lock.json');
+const REMOTE = argValue('--remote', 'https://github.com/msitarzewski/agency-agents.git');
+const LOCK = resolve(argValue('--lock', join(REPO_ROOT, 'upstream.lock.json')));
 
 function run(cmd, cmdArgs) {
   const r = spawnSync(cmd, cmdArgs, { cwd: REPO_ROOT, stdio: 'inherit' });

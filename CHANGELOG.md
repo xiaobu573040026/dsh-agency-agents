@@ -2,6 +2,60 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.12.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+给上游同步机制加 5 项行为回归测试（`sync-upstream --check-only` 的 exit 0/2/1 三条路径），并让 sync 脚本支持 `--remote` / `--lock` 覆盖以便注入本地假远端。技能内容不变。
+
+### Added
+
+- `scripts/test-sync-upstream.mjs`：5 项测试（本地 bare git 远端，不联网）：上游无变化 exit 0、有更新 exit 2 且输出两 commit、远端不可达 exit 1；CI 双平台新增 `upstream-sync behavior tests` 步骤。
+  证据：`npm run test:sync` → 5 PASS；本机 Windows 与 WSL2 Ubuntu + Node 24.16.0 均 PASS。
+  原因：上游更新检测是目标核心机制，但从未自动化测试（只能等真实上游 commit）；修后能证伪。
+  影响：sync 逻辑回归会被 CI 立即发现。
+- `sync-upstream.mjs` 新增 `--remote <url>` / `--lock <file>` 覆盖参数。
+  证据：测试注入本地 remote/lock 后三条退出码路径均可触发；默认运行时行为不变（up to date dca2ec4）。
+
+### Changed
+
+- `package.json` version 0.11.1 → 0.12.0，新增 `test:sync` 脚本；README/VERIFICATION/CI 同步。
+  证据：`npm run check` → 30 checks；`npm test` → 136 checks；`test:install` → 25；`test:check-dsh` → 13；`test:sync` → 5；全 PASS。
+  原因：新增测试机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:11 | 目标第 16 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿；CI success |
+| 2026-12-17 11:12 | 发现 sync 上游更新路径从未自动化测试 | 加 --remote/--lock 覆盖参数 + 本地假远端测试 |
+| 2026-12-17 11:13 | 5 项全 PASS + 接入 CI | Windows + WSL Linux 均 PASS；check 30 / test 136 |
+
+### 回退机制
+
+- 三件套：tag `v0.12.0`、GitHub release、附件 `dsh-agency-agents-0.12.0.tgz`。
+- 回退到 v0.11.1：`git checkout v0.11.1`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check      -> PASS 30 checks
+npm test           -> PASS 136 checks
+npm run test:install   -> PASS 25 checks
+npm run test:check-dsh -> PASS 13 checks
+npm run test:sync      -> PASS 5 checks
+npm run check:dsh      -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置（12-18 09:26）后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.11.1] - 2026-12-17
 
 ### 这一版改变了什么行为

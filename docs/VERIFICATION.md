@@ -1,4 +1,4 @@
-# 验证记录（v0.11.1 · 2026-12-17）
+# 验证记录（v0.12.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -249,6 +249,18 @@ rank100（project .dsh/skills）-> effectiveRoot=100，shadowed=200,400,500
 ```
 
 同时修复：① `check-dsh.mjs` 的 rank 500 路径原写死 `os.homedir()`，新增 `--agents-home <dir>` 使其可隔离测试；② 测试用 fake dsh（Windows `dsh.cmd` / POSIX `dsh` 文件）始终注入 PATH，因为 CI runner 不安装 DSH。证据：本机 Windows 13 PASS；WSL2 Ubuntu + Node 24.16.0 13 PASS；CI run 49964686818 因缺 dsh 失败 9 项，修复后 run 49965164369 的 ubuntu-latest 与 macos-latest 双平台均 success（`check-dsh behavior tests` 步骤通过）。
+
+## 4q. 上游同步机制回归测试（v0.12.0 · 2026-12-17）
+
+`sync-upstream.mjs --check-only` 是目标核心机制（上游有更新 → exit 2 → watch 开 issue），但此前只测过「up to date」，没测过「有更新」。新增 `--remote <url>` / `--lock <file>` 覆盖参数，配合本地假 git 远端，测试 5 项全 PASS：
+
+```text
+无变化          -> exit 0 + "up to date"
+上游推新 commit -> exit 2 + "UPSTREAM_UPDATED <c1> -> <c2>"
+远端不可达      -> exit 1 + "无法访问远端"
+```
+
+证据：本机 Windows 5 PASS；WSL2 Ubuntu + Node 24.16.0 5 PASS；CI 增加 `upstream-sync behavior tests` 步骤（双平台）。
 
 ## 5. 上游检查
 

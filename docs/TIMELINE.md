@@ -154,6 +154,14 @@
 | 11:06 | v0.11.0 CI 失败 | run 49964686818：9 failed，CI 无 dsh |
 | 11:07 | fake dsh 默认注入 + WSL 验证 | 本机 13 PASS；WSL node24 13 PASS |
 
+## 目标第 16 轮（2026-12-17，v0.12.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:11 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；CI success |
+| 11:12 | 发现 sync 上游更新检测从未自动化测试 | 加 --remote/--lock 覆盖 + 本地假远端 |
+| 11:13 | 5 项全 PASS + 接入 CI | Windows + WSL 均 PASS；check 30 / test 136 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
