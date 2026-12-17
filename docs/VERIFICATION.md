@@ -1,4 +1,4 @@
-# 验证记录（v0.19.0 · 2026-12-17）
+# 验证记录（v0.20.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -385,6 +385,14 @@ test-docs: PASS — 9 checks（数字 7 + 链接 1 + 命令 1）
 `sync-upstream.mjs` 的 `--lock` 覆盖参数此前是半残的：check-only 路径用它，但主流程第 75 行调 build 时没传，会写回仓库真实 lock。修复为把 LOCK 传给 build：`run(node, ['scripts/build.mjs', '--upstream', upstream, '--lock', LOCK])`。
 
 实测：临时 lock + `--force-build` + 真实上游克隆跑主流程，构建成功（`build: OK ... 283 agents`），真实 `upstream.lock.json` 哈希前后不变（REAL_LOCK_UNCHANGED=True），工作区无意外 diff。
+
+## 4ab. workflow 门禁的门禁（v0.20.0 · 2026-12-17）
+
+CI/upstream-watch 两个 workflow 文件此前从未被校验——若 YAML 步骤引用了不存在的 npm 命令/脚本，所有门禁会静默失效。本轮实测两文件 YAML 可解析（python yaml.safe_load 均 OK），并把轻量校验固化进 `test-docs.mjs`（9 → 11 项）：两 workflow 文件存在 + 其中 `npm run X` 命令在 package.json scripts、`node scripts/Y.mjs` 文件存在。
+
+```text
+test-docs: PASS — 11 checks
+```
 
 ## 5. 上游检查
 

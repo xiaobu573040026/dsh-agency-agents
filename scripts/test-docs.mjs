@@ -57,6 +57,18 @@ const referenced = [...new Set([...readme.matchAll(/npm run ([a-z][a-z0-9:-]*)/g
 const missingScripts = referenced.filter((s) => !(s in pkg.scripts));
 check('README 引用的 npm run 命令都存在', missingScripts.length === 0, missingScripts.join(', '));
 
+// workflow 门禁的门禁：文件存在 + 其中 npm run / node scripts 引用都真实存在
+const workflows = ['.github/workflows/ci.yml', '.github/workflows/upstream-watch.yml'];
+check('两个 workflow 文件都存在', workflows.every((f) => existsSync(resolve(REPO_ROOT, f))), workflows.filter((f) => !existsSync(resolve(REPO_ROOT, f))).join(', '));
+let wfBad = [];
+for (const f of workflows) {
+  if (!existsSync(resolve(REPO_ROOT, f))) continue;
+  const t = readFileSync(resolve(REPO_ROOT, f), 'utf8');
+  for (const m of t.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) if (!(m[1] in pkg.scripts)) wfBad.push(f + ':npm ' + m[1]);
+  for (const m of t.matchAll(/node\s+(scripts\/[a-z0-9-]+\.mjs)/g)) if (!existsSync(resolve(REPO_ROOT, m[1]))) wfBad.push(f + ':node ' + m[1]);
+}
+check('workflow 引用的命令/脚本都存在', wfBad.length === 0, wfBad.slice(0, 3).join(', '));
+
 if (failures.length > 0) {
   console.error('test-docs: FAIL — ' + failures.length + ' failed / ' + passed + ' passed');
   for (const f of failures) console.error('  FAIL ' + f);

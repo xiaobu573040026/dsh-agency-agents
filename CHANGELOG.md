@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：`test-docs.mjs` 从 9 项扩到 11 项，新增 workflow 文件存在性与其中 npm/node 引用有效性检查。技能内容不变。
+
+### Added
+
+- `test-docs.mjs` 新增 2 项：两个 workflow 文件存在、workflow 内 `npm run X` / `node scripts/Y.mjs` 引用都真实存在。
+  证据：`npm run test:docs` → 11 PASS（原 9 + 2）；实测两 workflow YAML 可解析（python yaml.safe_load OK）。
+  原因：workflow 是所有门禁的载具，其自身错误会让所有门禁静默失效。
+  影响：workflow 引用失效会被 CI 立即发现。
+
+### Changed
+
+- `package.json` 0.19.0 → 0.20.0；README test:docs 说明（11 项）、VERIFICATION 4ab 同步。
+  证据：全部 10 套测试 PASS（check 45 / test 151 / install 26 / check-dsh 16 / sync 5 / build 8 / build-fail 13 / releases 9 / archive 4 / docs 11）。
+  原因：新增门禁属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:26 | 目标第 27 轮：审计 workflow | 两 workflow YAML OK，但引用未纳入门禁 |
+| 2026-12-17 12:27 | test-docs 加 workflow 检查 | 11 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.20.0`、GitHub release、附件 `dsh-agency-agents-0.20.0.tgz`。
+- 回退到 v0.19.0：`git checkout v0.19.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test          -> PASS 151 checks
+npm run test:docs -> PASS 11 checks
+npm run check:dsh -> PASS 12 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.19.0] - 2026-12-17
 
 ### 这一版改变了什么行为
