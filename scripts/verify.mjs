@@ -137,6 +137,15 @@ if (doContent) {
   check('routing.json 全部 slug 存在于 lock', badRouteSlugs.length === 0, badRouteSlugs.slice(0, 3).join(', '));
   const missingInMd = routeSlugs.filter((s) => !routingText.includes('`' + s + '`'));
   check('routing.md 包含 routing.json 全部 slug', missingInMd.length === 0, missingInMd.slice(0, 3).join(', '));
+  // 自动选角规则：build.mjs 重建不得丢失这些段落（LLM 反向测试受模型配额限制，这里做硬门禁）
+  const ruleChecks = [
+    ['自动选角段', /## 自动选角/],
+    ['路由未命中回退到 index.md', /没命中再在 `references\/index\.md`/],
+    ['不选角情形', /不选角：纯闲聊、单步事实问答/],
+    ['多角色协作段', /## 多角色协作/],
+    ['多角色上限 2 个', /最多选 2 个角色/],
+  ];
+  for (const [rname, re] of ruleChecks) check('SKILL.md 含选角规则: ' + rname, re.test(skillText));
   const skillLinks = [...skillText.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((l) => !/^https?:/i.test(l) && !l.includes('<'));
   const badSkillLinks = skillLinks.filter((l) => !existsSync(resolve(SKILL_DIR, l)));
   check('SKILL.md 全部本地链接可解析', badSkillLinks.length === 0, badSkillLinks.slice(0, 3).join(', '));

@@ -1,4 +1,4 @@
-# 验证记录（v0.10.1 · 2026-12-17）
+# 验证记录（v0.10.2 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -218,6 +218,22 @@ conclusion: success
 ```
 
 结论：**macOS 脚本层已实测通过**（真实 Darwin/arm64 runner，Node 20.20.2）。本机无 macOS，覆盖范围是安装/构建/门禁/供应链自检等脚本行为；`dsh` 桌面客户端在 macOS 上的交互仍未实测。
+
+## 4o. 选角规则硬门禁（v0.10.2 · 2026-12-17）
+
+原计划用 headless 反向测试验证两条未被 LLM 实测的规则：① 闲聊不选角；② 路由表未命中回退扁平索引（`orgscript` 在 index.md 但不在 routing.md，是理想样本）。两次运行均被网关 429 阻断：
+
+```text
+dsh: QUOTA: 429 {"code":6004, "gateway_hint":"model_quota: 2 account(s) hit this model's usage limit; resets at 2026-12-18T09:26:31+08:00"}
+```
+
+按 D3/E3，配额是外部限制，不换参数重试；改为静态硬门禁：`verify.mjs` 新增 5 项检查，确保 `build.mjs` 重建不会丢失选角规则（自动选角段、路由未命中回退、不选角情形、多角色协作段、多角色上限 2 个）。
+
+```text
+npm test -> verify: PASS — 130 checks（原 125 + 5）
+```
+
+诚实标签：这两条规则的**模型行为**为「未实测（配额阻断）」，**文本存在性**为「已通过门禁」。配额重置后可补跑反向 headless 测试。
 
 ## 5. 上游检查
 

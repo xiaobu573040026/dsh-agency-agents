@@ -2,6 +2,56 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.10.2] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：把 5 条自动选角规则转为 `verify.mjs` 硬门禁（build 重建不得丢失），防止 SKILL.md 规则被生成脚本覆盖。门禁 125 → 130。
+
+### Added
+
+- `verify.mjs` 新增 5 项 `SKILL.md` 选角规则检查：自动选角段、路由未命中回退 `references/index.md`、不选角情形、多角色协作段、多角色上限 2 个。
+  证据：`npm test` → `verify: PASS — 130 checks`。
+  原因：原计划 headless 反向测试（闲聊不选角、路由未命中回退）被模型网关 429 配额阻断（重置 2026-12-18 09:26:31），无法实测；按 A3 把「规则不能被 build 覆盖」固化为门禁。
+  影响：以后 build 重建若丢失任何一条选角规则，`npm test` 立即失败。
+
+### Changed
+
+- `package.json` version 0.10.1 → 0.10.2；README checks badge 130、内容项 103；`docs/VERIFICATION.md` 新增 4o。
+  证据：`npm test` → 130 PASS。
+  原因：PATCH，门禁增强。
+  影响：技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 10:59 | 目标第 14 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿；CI 双平台 success |
+| 2026-12-17 11:00 | 两个反向 headless 测试 | 均被网关 429 配额阻断（重置次日 09:26），记录为未实测 |
+| 2026-12-17 11:01 | 改加 5 项选角规则硬门禁 | verify 130 PASS；规则存在性可证伪 |
+
+### 回退机制
+
+- 三件套：tag `v0.10.2`、GitHub release、附件 `dsh-agency-agents-0.10.2.tgz`。
+- 回退到 v0.10.1：`git checkout v0.10.1`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check         -> PASS 24 checks
+npm test              -> PASS 130 checks
+npm run test:install  -> PASS 25 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」两条规则的模型行为未实测（429 配额阻断；文本存在性已由门禁覆盖）。
+- 自动选角整体是提示词规则，已实测 5 个正向样本。
 ## [0.10.1] - 2026-12-17
 
 ### 这一版改变了什么行为
