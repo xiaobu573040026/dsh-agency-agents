@@ -1,6 +1,6 @@
 {
   "name": "dsh-agency-agents",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Agency Agents 的 DSH 专用技能包：1 个 agency-roster 技能 + 18 个部门索引 + 283 个角色 references。实测环境：DeepSeekRuntime 0.3.0-rc.3。",
   "type": "module",
   "private": true,
@@ -16,6 +16,7 @@
     "test:check-dsh": "node scripts/test-check-dsh.mjs",
     "test:sync": "node scripts/test-sync-upstream.mjs",
     "test:build": "node scripts/test-build.mjs",
+    "test:releases": "node scripts/test-releases.mjs",
     "check:layout": "node scripts/verify.mjs --layout",
     "selfcheck": "node scripts/verify.mjs --selfcheck",
     "check:dsh": "node scripts/check-dsh.mjs",

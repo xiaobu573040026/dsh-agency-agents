@@ -1,4 +1,4 @@
-# 验证记录（v0.13.0 · 2026-12-17）
+# 验证记录（v0.14.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -283,6 +283,19 @@ lock 中 283 个 sha256 与生成文件逐一对上（0 mismatch）
 ```
 
 证据：本地克隆路径 8 PASS；自动浅克隆路径（`--upstream <不存在>` 触发从 lock URL clone + checkout commit）8 PASS；CI 双平台新增 `build idempotence + supply-chain hash tests` 步骤。
+
+## 4t. 交付链一致性审计（v0.14.0 · 2026-12-17）
+
+交付模板 v2 的核心承诺是「可回退 + 可回溯 + 可证伪」。本轮首次系统审计全部历史版本：
+
+```text
+git tag --list        -> 22 个（v0.1.0 ~ v0.13.0）
+gh api .../releases   -> 22 个 release，每个恰带 1 个 dsh-agency-agents-<ver>.tgz
+CHANGELOG             -> 22 个版本段，回退机制/验证/时间线/已知缺口各 22/22 覆盖
+附件抽查 v0.13.0      -> 381 文件：SKILL.md 1、agents 283、divisions 18、routing 1、index 1
+```
+
+固化为 `scripts/test-releases.mjs`（9 项）：tag 集合 == CHANGELOG 版本集合、package 版本在顶部且有 tag、每版四要素齐全、附件命名可推导。shallow clone（CI 默认）下 22 个 tag 仍可见，门禁在 CI 安全。
 
 ## 5. 上游检查
 

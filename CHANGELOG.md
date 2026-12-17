@@ -2,6 +2,61 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.14.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：把交付模板 v2 的「可回退 + 可回溯」承诺固化为 9 项门禁（tag 集合与 CHANGELOG 版本集合一致、每版四要素齐全），并首次系统审计 22 个历史版本的 release/附件。技能内容不变。
+
+### Added
+
+- `scripts/test-releases.mjs`（9 项）并接入 CI 双平台 `release chain consistency tests` 步骤。
+  证据：`npm run test:releases` → `PASS — 9 checks (22 versions)`；shallow clone 下 22 tag 可见（实测），CI 安全。
+  原因：交付模板 v2 要求三件套，但从未有门禁保证版本链与回退信息完整。
+  影响：版本链断裂或某版缺回退段会被 CI 立即发现。
+- `docs/VERIFICATION.md` 4t：系统审计记录（22 tag / 22 release / 22 附件；附件抽查 381 文件含 283 角色）。
+  证据：`gh api repos/.../releases?per_page=100` + `tar -tzf dsh-agency-agents-0.13.0.tgz`。
+
+### Changed
+
+- `package.json` version 0.13.0 → 0.14.0，新增 `test:releases`；README/VERIFICATION/CI 同步。
+  证据：`npm run check` → 36 checks；`npm test` → 142 checks；其余 5 套测试全 PASS。
+  原因：新增交付一致性机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:24 | 目标第 19 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿 |
+| 2026-12-17 11:25 | 审计 22 版本三件套 | 22 tag / 22 release / 22 附件；CHANGELOG 四要素 22/22 |
+| 2026-12-17 11:26 | 固化为 test-releases.mjs | 首跑排序假设错（tag 升序列 vs CHANGELOG 降序）→ 改集合比较 → 9 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.14.0`、GitHub release、附件 `dsh-agency-agents-0.14.0.tgz`。
+- 回退到 v0.13.0：`git checkout v0.13.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check        -> PASS 36 checks
+npm test             -> PASS 142 checks
+npm run test:install -> PASS 26 checks
+npm run test:check-dsh -> PASS 13 checks
+npm run test:sync    -> PASS 5 checks
+npm run test:build   -> PASS 8 checks
+npm run test:releases-> PASS 9 checks (22 versions)
+```
+
+### 已知缺口
+
+- release 附件的在线存在性由本轮人工审计确认，门禁只覆盖本地可推导部分（CI 无 gh 认证不联网）。
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
 ## [0.13.0] - 2026-12-17
 
 ### 这一版改变了什么行为
