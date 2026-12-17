@@ -2,10 +2,11 @@
 // test-install.mjs — install.mjs 的行为回归测试（临时目录，不碰真实 DSH 技能目录）。
 // 用法：node scripts/test-install.mjs
 
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,6 +24,18 @@ function run(args, opts = {}) {
     encoding: 'utf8', cwd: opts.cwd || REPO_ROOT, env: { ...process.env, ...(opts.env || {}) },
   });
   return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+function treeHash(dir) {
+  const h = createHash('sha256');
+  const walk = (d) => {
+    for (const name of readdirSync(d).sort()) {
+      const p = join(d, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else { h.update(relative(dir, p)); h.update('\0'); h.update(readFileSync(p)); h.update('\0'); }
+    }
+  };
+  if (existsSync(dir)) walk(dir);
+  return h.digest('hex');
 }
 function countFiles(dir) {
   let n = 0;
@@ -51,6 +64,7 @@ try {
   check('首次安装 exit 0', r.status === 0, r.status);
   check('安装后 SKILL.md 存在', existsSync(join(dest, 'SKILL.md')));
   check('安装后 references 有 283 角色', countFiles(join(dest, 'references', 'agents')) === 283, countFiles(join(dest, 'references', 'agents')));
+  check('安装后全目录逐字节与源一致', treeHash(SRC) === treeHash(dest), treeHash(SRC).slice(0, 12) + ' vs ' + treeHash(dest).slice(0, 12));
   check('安装输出包含 OK', /install: OK/.test(r.out), r.out.slice(0, 200));
 
   // 3. 幂等：再装一次不改动、不备份

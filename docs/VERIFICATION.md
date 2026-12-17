@@ -1,4 +1,4 @@
-# 验证记录（v0.12.0 · 2026-12-17）
+# 验证记录（v0.12.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -261,6 +261,15 @@ rank100（project .dsh/skills）-> effectiveRoot=100，shadowed=200,400,500
 ```
 
 证据：本机 Windows 5 PASS；WSL2 Ubuntu + Node 24.16.0 5 PASS；CI 增加 `upstream-sync behavior tests` 步骤（双平台）。
+
+## 4r. 安装完整性哈希对拍（v0.12.1 · 2026-12-17）
+
+`test-install.mjs` 新增 1 项：安装后对整个技能目录做 SHA-256 树哈希（相对路径 + 文件内容），与源目录对拍。此前只验 SKILL.md 存在与 283 角色数，中间 40+ 个 strategy / index / routing 文件若有复制损坏不会被发现。
+
+```text
+test-install: PASS — 26 checks（原 25 + 1）
+证据：Windows 本机 26 PASS；WSL2 Ubuntu + Node 24.16.0 26 PASS
+```
 
 ## 5. 上游检查
 

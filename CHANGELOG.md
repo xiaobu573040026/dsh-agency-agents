@@ -2,6 +2,57 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.12.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：`test-install.mjs` 新增全目录逐字节哈希对拍，安装完整性从「只验 SKILL.md + 283 角色数」提升为「每个文件逐字节一致」。技能内容不变。
+
+### Added
+
+- `test-install.mjs` 新增 `treeHash()`（SHA-256：相对路径 + 文件内容），断言安装目录与源目录树哈希一致。
+  证据：`npm run test:install` → 26 PASS（原 25 + 1）；Windows 本机与 WSL2 Ubuntu + Node 24.16.0 均 PASS。
+  原因：此前不验证 strategy / index / routing 等 40+ 个文件的复制正确性。
+  影响：任何安装复制损坏会被测试立即发现。
+
+### Changed
+
+- `package.json` version 0.12.0 → 0.12.1；README 命令说明（26 项）、VERIFICATION 4r 同步。
+  证据：`npm test` → 136 PASS；`npm run check` → 30 checks。
+  原因：PATCH，测试增强。
+  影响：技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:15 | 目标第 17 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿；CI success |
+| 2026-12-17 11:16 | 加全目录哈希对拍 | 首跑缺 `relative` import（E1）→ 补上 → 26 PASS |
+| 2026-12-17 11:17 | WSL 验证 | WSL2 Ubuntu + Node 24.16.0 26 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.12.1`、GitHub release、附件 `dsh-agency-agents-0.12.1.tgz`。
+- 回退到 v0.12.0：`git checkout v0.12.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check       -> PASS 30 checks
+npm test            -> PASS 136 checks
+npm run test:install -> PASS 26 checks（含哈希对拍）
+npm run test:check-dsh -> PASS 13 checks
+npm run test:sync   -> PASS 5 checks
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置（12-18 09:26）后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.12.0] - 2026-12-17
 
 ### 这一版改变了什么行为
