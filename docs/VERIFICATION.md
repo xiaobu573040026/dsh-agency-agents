@@ -1,4 +1,4 @@
-# 验证记录（v0.24.0 · 2026-12-17）
+# 验证记录（v0.25.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -569,6 +569,29 @@ check-dsh 报告 PASS — 12 checks（fake dsh 在 PATH，CI 无真实 dsh 也�
 ```
 
 证据：Windows 29 checks PASS；WSL2 Ubuntu + Node 24.16.0 29 checks PASS（POSIX fake dsh 分支）；`test-docs` 自动抓到 README 安装数 26→29 漂移并修正。
+
+## 4as. 选角反向测试闭环（v0.25.0 · 2026-12-17）
+
+模型配额恢复（`hy4flash-free(global)` 解锁 + credits 174 ≥ floor 100）后，按 4ah 写法补跑此前被阻断的两条 headless 反向测试——**目标最后的核心缺口闭环**：
+
+```text
+模型: global:hy4flash-free（headless，workbuddy-global patch）
+
+① 不选角情形（纯闲聊）:
+   task: 「one two three 这几个英文词是什么意思？只输出一行 ROLE/SKILL/ANS」
+   FINAL: ROLE=NONE | SKILL=NONE | ANS=one 是「一」…
+   ✅ 未加载技能、未选角色、直接作答
+
+② 路由未命中回退（orgscript 不在 routing.md 但在 index.md）:
+   CALL skill agency-roster
+   CALL read  references/routing.md
+   CALL grep  references/index.md  pattern=org|emacs|lisp|parser|...
+   CALL read  references/agents/engineering/orgscript-engineer.md
+   FINAL: ROLE=orgscript-engineer | HOW=references/index.md
+   ✅ 真实走了「routing → 未命中 → grep index → 读角色文件」回退链路
+```
+
+结论：两条规则从「文本存在性由门禁覆盖」升级为「模型行为已实测」。选角链路五项（点名选角/自动选角/多角色/不选角/路由回退）全部有 headless 实证。
 
 ## 5. 上游检查
 

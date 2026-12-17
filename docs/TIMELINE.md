@@ -374,6 +374,15 @@
 | 15:29 | 发现 install→check-dsh 无链式测试 | 新增 3 项 |
 | 15:30 | 双平台验证 | 29 PASS；test-docs 抓到 README 漂移 |
 
+## 目标第 44 轮（2026-12-17，v0.25.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 15:38 | 网关新状态 | hy4flash-free(global) servable=1；credits 174 |
+| 15:39 | 探测恢复 | headless OK |
+| 15:40 | 反向测试① | ROLE=NONE | SKILL=NONE ✅ |
+| 15:41 | 反向测试② | routing.md → grep index.md → orgscript-engineer ✅ |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

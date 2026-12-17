@@ -2,6 +2,56 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.25.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：补跑此前被网关阻断的两条 headless 反向测试并**全部通过**——「纯闲聊不选角」与「路由未命中回退 index.md」两个目标缺口正式闭环。技能内容不变。
+
+### Added
+
+- `docs/VERIFICATION.md` 新增 4as：模型配额恢复（`hy4flash-free(global)` 解锁 + credits 174≥floor 100）后复跑两条反向测试。
+  证据：① 纯闲聊 → `ROLE=NONE | SKILL=NONE`，未加载技能；② `orgscript` 任务 → `skill → read routing.md → grep index.md → read orgscript-engineer.md` → `ROLE=orgscript-engineer | HOW=references/index.md`。
+  原因：这是目标里「模型自动选择并读取 references 的链路验证」的最后一块；此前 4o 因 429 配额阻断未实测。
+  影响：选角五条链路（点名/自动/多角色/不选角/路由回退）全部有实证。
+
+### Changed
+
+- `package.json` 0.24.0 → 0.25.0；README/VERIFICATION 同步。
+  证据：`npm test` → 153 PASS；`npm run test:docs` → 11 PASS。
+  原因：新增实测证据属于 MINOR。
+  影响：技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 15:38 | 网关复查发现新状态 | `hy4flash-free(global)` partial servable=1、credits 174≥100 |
+| 2026-12-17 15:39 | 探测 headless | `EXIT=0`，`text: OK` —— 模型链路恢复 |
+| 2026-12-17 15:40 | 反向测试①不选角 | `ROLE=NONE | SKILL=NONE` ✅ |
+| 2026-12-17 15:41 | 反向测试②路由回退 | `skill→read routing.md→grep index.md→read orgscript-engineer.md`，`ROLE=orgscript-engineer` ✅ |
+
+### 回退机制
+
+- 三件套：tag `v0.25.0`、GitHub release、附件 `dsh-agency-agents-0.25.0.tgz`。
+- 回退到 v0.24.0：`git checkout v0.24.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test -> PASS 153 checks
+headless 反向测试 ① 不选角 -> ROLE=NONE | SKILL=NONE
+headless 反向测试 ② 路由回退 -> ROLE=orgscript-engineer | HOW=references/index.md
+```
+
+### 已知缺口
+
+- dsh 桌面客户端 GUI 交互未实测（本机无自动化接口）。
+- 网关配额/限流为外部条件，会周期性波动（本轮恢复后已实测）。
 ## [0.24.0] - 2026-12-17
 
 ### 这一版改变了什么行为
