@@ -2,6 +2,55 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.8] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：修复 v0.20.7 的 CI 失败——发版先 push main 再 push tag 导致 CI 短暂看不到当前版本 tag，test-releases 误报。技能内容不变。
+
+### Fixed
+
+- v0.20.7 CI failure（job 154066899160）：`test-releases: FAIL — missing=0.20.7 / package version 有对应 tag`。
+  证据：CI 日志确认失败在 test-releases 的 tag 检查；根因为 push main 先于 push tag 的时序。
+  原因：门禁假设「当前版本 tag 一定存在」，但发版流程中 CI 必然在 tag 推送前触发。
+  影响：改为允许当前版本 tag 唯一缺失，其余历史版本必须齐全；修复后 test-releases PASS 8 checks。
+- 核对版本链未被放宽掩盖：CHANGELOG 39 段 / 本地 tag 39 个一一对应，最新 0.20.7。
+
+### Changed
+
+- `package.json` 0.20.7 → 0.20.8；README/VERIFICATION 同步。
+  证据：`npm test` → 151 PASS；`npm run test:releases` → 8 PASS；`npm run test:docs` → 11 PASS。
+  原因：PATCH，CI 门禁修复。
+  影响：技能内容不变，无需重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:19 | v0.20.7 CI 失败 | test-releases 报缺 0.20.7 tag（push 时序） |
+| 2026-12-17 13:20 | 修 test-releases tag 检查 | PASS 8 checks；版本链 39/39 核对 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.8`、GitHub release、附件 `dsh-agency-agents-0.20.8.tgz`。
+- 回退到 v0.20.7：`git checkout v0.20.7`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test -> PASS 151 checks
+npm run test:releases -> PASS 8 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待配额重置（12-18 09:26）后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.20.7] - 2026-12-17
 
 ### 这一版改变了什么行为

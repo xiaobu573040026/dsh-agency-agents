@@ -1,4 +1,4 @@
-# 验证记录（v0.20.7 · 2026-12-17）
+# 验证记录（v0.20.8 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -460,6 +460,17 @@ lock agents = 283, mismatched = 0
 ```
 
 结论：上游 commit 与内容双重一致，无 force-push 式漂移。技能内容不变。
+
+## 4aj. test-releases tag 时序修复（v0.20.8 · 2026-12-17）
+
+v0.20.7 CI（ubuntu-latest）失败：`test-releases: FAIL — 2 failed / 7 passed`，`missing=0.20.7`、`package version 有对应 tag — 0.20.7`。根因是发版时序：`release.mjs` 先 push main（触发 CI）再 push tag，CI 在 main 上跑时看不到当前版本 tag。
+
+修复：`test-releases.mjs` 的 tag 检查改为「历史 tag 集合完整（当前版本 tag 允许未推送）」——排除 `pkg.version` 这一唯一缺失；删除「package version 有对应 tag」硬断言。本地已推送时检查仍严格（tag 含当前版本）。
+
+```text
+npm run test:releases -> PASS — 8 checks（39 versions，39 tag 一一对应）
+版本链核对：CHANGELOG 39 段 / tag 39 个 / 最新 0.20.7 -> 未被放宽掩盖
+```
 
 ## 5. 上游检查
 

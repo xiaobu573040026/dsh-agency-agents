@@ -304,6 +304,13 @@
 | 13:17 | 状态检查 | 上游 dca2ec4；CI success |
 | 13:18 | 上游语义一致性 | HEAD 双重一致；283 sha256 mismatched=0 |
 
+## 目标第 34 轮补丁（2026-12-17，v0.20.8）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 13:19 | v0.20.7 CI 失败 | test-releases 报缺当前 tag（push 时序） |
+| 13:20 | 修 tag 检查 | PASS 8 checks；版本链 39/39 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
