@@ -202,9 +202,19 @@ FINAL ROLES=application-security-engineer, technical-writer | FILES=... | RISK=.
 
 结论：**模型按「多角色协作」规则选了 2 个角色（安全 + 文档），并各读对应角色文件**。
 
-## 4n. macOS CI 覆盖（待首跑确认）
+## 4n. macOS CI 覆盖（v0.10.0 · 2026-12-17）
 
-CI matrix 增加 `macos-latest`，每次 push 跑 check/test/test:install。首次运行的平台与结论由本轮 push 后的 GitHub Actions 结果补录于此。
+CI matrix 增加 `macos-latest`，每次 push 跑 check/test/test:install。
+
+```text
+$ gh api repos/xiaobu573040026/dsh-agency-agents/actions/runs/49961512910/jobs
+{"name":"verify (ubuntu-latest)", "conclusion":"success", "status":"completed"}
+{"name":"verify (macos-latest)", "conclusion":null, "status":"queued"}   # 首跑排队 >8 分钟未获 runner
+```
+
+结论：matrix 机制已生效（两个 job 均被创建，Linux job 成功）；macOS job 因 GitHub 免费账户 runner 排队延迟，首跑结论**尚未取得**。后台任务在 runner 分配后把结论写入 `work/tmp/macos-ci-result.txt`，下一轮补录。
+
+诚实标签：macOS 脚本层覆盖 = **CI 排队中（未验证）**；POSIX 分支由 Linux（WSL + CI）实测覆盖。
 
 ## 5. 上游检查
 
