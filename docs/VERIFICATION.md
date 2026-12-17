@@ -1,4 +1,4 @@
-# 验证记录（v0.20.9 · 2026-12-17）
+# 验证记录（v0.21.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -482,6 +482,18 @@ GET /v1/models -> 48 个模型可用（cn:glm-5.3-flash 等）
 ```
 
 结论修正：阻断不只是单模型配额，而是**网关账号池整体不可用**（flash 429 配额 / 其他模型 503 无健康账号）。已试两种机制（等配额、换模型），按 D3 不再重试第 3 个模型。补跑前提从「配额重置」修正为「网关账号池恢复」；补跑命令仍按 4ah 的 PowerShell 直接调用写法。技能内容与门禁不受影响。
+
+## 4al. 网关 realm 隔离核实（v0.21.0 · 2026-12-17）
+
+上轮定性为「网关账号池整体不可用」，本轮 `/status` 进一步精确：
+
+```text
+GET /v1/status -> CN realm 账号 auth_state=ok / cooling=false / credits=66
+headless 走 workbuddy-global realm -> no_pick total=18 healthy=0
+换 cn:glm-5.3-flash、cn:hy4flash 跑 headless -> 均 503 no_healthy_account
+```
+
+结论修正（更精确）：阻断是 **workbuddy-global realm 的 18 个账号全不健康**；CN realm 虽有健康账号，但 headless 用的 global 池与之不通，换 global 模型无效。补跑前提是 global realm 恢复健康账号。已试多模型均 503，按 D3 停止重试。技能内容与门禁不受影响。
 
 ## 5. 上游检查
 

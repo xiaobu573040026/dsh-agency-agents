@@ -2,6 +2,52 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.21.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：网关 `/status` 核实 headless 缺口为 workbuddy-global realm 池级故障（18 账号全不健康），CN 健康账号与 global 池不通。技能内容不变。
+
+### Changed
+
+- `docs/VERIFICATION.md` 新增 4al：`/v1/status` 显示 CN realm 账号 ok，但 headless 的 global realm no_pick total=18 healthy=0；换 `cn:glm-5.3-flash` / `cn:hy4flash` 均 503。缺口定性从「网关整体不可用」精确为「global realm 池级故障，CN 账号不互通」。
+  证据：`Invoke-RestMethod /v1/status` 输出 + 两个替代模型 headless 探测的 final.reason.error。
+  原因：上轮未区分 realm，易误判 CN 健康账号可补跑；本轮核实池隔离。
+  影响：补跑前提精确为 global realm 恢复，不再尝试换 global 模型。
+- `package.json` 0.20.9 → 0.21.0；README/VERIFICATION 同步。
+  证据：工作区干净；上游 dca2ec4 未变；10 套门禁全绿。
+  原因：PATCH，验证记录补充。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 13:28 | 目标第 36 轮状态检查 | 上游 dca2ec4；CI success |
+| 2026-12-17 13:29 | /status 核实 | CN ok；global no_pick 18/0；换两模型均 503 |
+| 2026-12-17 13:30 | 精确缺口定性 | 池级故障（global realm），CN 不互通 |
+
+### 回退机制
+
+- 三件套：tag `v0.21.0`、GitHub release、附件 `dsh-agency-agents-0.21.0.tgz`。
+- 回退到 v0.20.9：`git checkout v0.20.9`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+GET /v1/status -> CN realm ok / global realm no_pick total=18 healthy=0
+headless cn:glm-5.3-flash / cn:hy4flash -> 均 503
+npm test -> PASS 151 checks
+```
+
+### 已知缺口
+
+- 两个 headless 反向测试待 workbuddy-global realm 恢复健康账号后按 4ah 写法补跑。
+- dsh 桌面客户端交互未实测。
 ## [0.20.9] - 2026-12-17
 
 ### 这一版改变了什么行为
