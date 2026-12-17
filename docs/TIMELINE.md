@@ -147,6 +147,13 @@
 | 11:04 | 写 test-check-dsh.mjs | 首跑 3 失败：断言方向写反（rank 小=优先级高），修正 |
 | 11:05 | 13 项全 PASS + 接入 CI | check 27 / test 133 / test:install 25 / test:check-dsh 13 |
 
+## 目标第 15 轮补丁（2026-12-17，v0.11.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:06 | v0.11.0 CI 失败 | run 49964686818：9 failed，CI 无 dsh |
+| 11:07 | fake dsh 默认注入 + WSL 验证 | 本机 13 PASS；WSL node24 13 PASS |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

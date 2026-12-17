@@ -1,4 +1,4 @@
-# 验证记录（v0.11.0 · 2026-12-17）
+# 验证记录（v0.11.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -235,7 +235,7 @@ npm test -> verify: PASS — 130 checks（原 125 + 5）
 
 诚实标签：这两条规则的**模型行为**为「未实测（配额阻断）」，**文本存在性**为「已通过门禁」。配额重置后可补跑反向 headless 测试。
 
-## 4p. check-dsh 工具自身回归测试（v0.11.0 · 2026-12-17）
+## 4p. check-dsh 工具自身回归测试（v0.11.1 · 2026-12-17）
 
 `check-dsh.mjs` 是每轮兼容检查的核心工具，此前没有自动化测试。新增 `scripts/test-check-dsh.mjs`（临时目录隔离，不碰真实技能目录），13 项全 PASS：
 
@@ -248,7 +248,7 @@ rank100（project .dsh/skills）-> effectiveRoot=100，shadowed=200,400,500
 新 DSH 版本 9.9.9-test -> exit 2 + NEW_DSH_VERSION 提示
 ```
 
-同时修复：`check-dsh.mjs` 的 rank 500 路径原写死 `os.homedir()`，新增 `--agents-home <dir>` 参数使其可隔离测试。
+同时修复：① `check-dsh.mjs` 的 rank 500 路径原写死 `os.homedir()`，新增 `--agents-home <dir>` 使其可隔离测试；② 测试用 fake dsh（Windows `dsh.cmd` / POSIX `dsh` 文件）始终注入 PATH，因为 CI runner 不安装 DSH。证据：本机 Windows 13 PASS；WSL2 Ubuntu + Node 24.16.0 13 PASS；CI run 49964686818 因缺 dsh 失败 9 项，修复后复跑待确认。
 
 ## 5. 上游检查
 

@@ -30,7 +30,9 @@ function fakeDsh(version) {
 }
 function run(opts = {}) {
   const env = { ...process.env };
-  if (opts.version !== undefined) { fakeDsh(opts.version); env.PATH = fakeBin + delimiter + (env.PATH || ''); }
+  // 始终用 fake dsh：CI runner 不安装 DSH，check-dsh 只需 dsh --version 有输出
+  fakeDsh(opts.version !== undefined ? opts.version : '0.3.0-rc.3');
+  env.PATH = fakeBin + delimiter + (env.PATH || '');
   const args = ['--home', homeDir, '--cwd', projDir, '--agents-home', agentsHome];
   const r = spawnSync(process.execPath, [CHECK, ...args], { encoding: 'utf8', cwd: REPO_ROOT, env });
   let report = null; try { report = JSON.parse(r.stdout.trim().split(/\r?\n/).pop()); } catch { /* ignore */ }

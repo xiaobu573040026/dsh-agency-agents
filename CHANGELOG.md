@@ -2,6 +2,54 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.11.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：修复 `test-check-dsh.mjs` 在 CI（无 dsh 命令）上的 9 项失败——让 fake dsh 始终注入 PATH，而不是仅在新版本测试时注入。
+
+### Fixed
+
+- `test-check-dsh.mjs` 在 CI runner 上 `dsh --version 可执行` 失败（runner 不安装 DSH），连带 9 项断言失败。
+  证据：CI run 49964686818 / job 154008097527：`test-check-dsh: FAIL — 9 failed / 4 passed`，`FAIL dsh --version 可执行`。
+  原因：fake dsh 只在 `opts.version` 显式给出时注入 PATH；默认 run() 用真实 dsh，本机有、CI 没有。
+  影响：改为默认注入 fake dsh（版本 0.3.0-rc.3），新版本测试仍可覆盖。
+
+### Changed
+
+- `package.json` version 0.11.0 → 0.11.1；README/VERIFICATION 版本同步。
+  证据：本机 Windows `test-check-dsh: PASS — 13 checks`；WSL2 Ubuntu + Node 24.16.0 `test-check-dsh: PASS — 13 checks`（POSIX fake dsh 文件分支）；`npm test` → 133 PASS。
+  原因：PATCH，测试环境修复。
+  影响：技能内容不变，无需重装。
+
+### Added / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:06 | v0.11.0 CI 失败 | run 49964686818：9 failed，根因 CI 无 dsh |
+| 2026-12-17 11:07 | fake dsh 默认注入 PATH + WSL 验证 | 本机 13 PASS；WSL node24 13 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.11.1`、GitHub release、附件 `dsh-agency-agents-0.11.1.tgz`。
+- 回退到 v0.11.0：`git checkout v0.11.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+Windows 本机  -> test-check-dsh: PASS 13 checks
+WSL2 Ubuntu   -> test-check-dsh: PASS 13 checks（Node 24.16.0）
+npm test      -> PASS 133 checks
+```
+
+### 已知缺口
+
+- macOS CI 修复后复跑待确认。
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑。
 ## [0.11.0] - 2026-12-17
 
 ### 这一版改变了什么行为
