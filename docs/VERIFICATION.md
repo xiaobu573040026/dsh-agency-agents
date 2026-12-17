@@ -1,4 +1,4 @@
-# 验证记录（v0.1.0 · 2026-12-17）
+# 验证记录（v0.1.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -50,10 +50,45 @@ install: OK agency-roster v0.1.0 -> C:\Users\SGY666\.dsh\skills\agency-roster (f
 - 调用 `skill` 工具加载 `agency-roster` 成功：`provider=filesystem`，`resourceBase` 为 `~/.dsh/skills/agency-roster`；返回正文与仓库内 `SKILL.md` 一致。
 - 已安装目录：18 个部门索引文件、283 个角色文件。
 
-未实测：
+## 4b. 全新会话端到端（headless 实测 · 2026-12-17）
 
-- 全新会话中由用户输入 `/agency-roster` 手动调用（同一机制，但未逐字验证）。
-- 模型在普通请求里自动选择 `agency-roster` 并完成「读索引 → 读角色」两步链路（机制已具备，未做端到端行为验证）。
+DSH 自带 `dsh --profile headless`（一次性任务、stdout 输出）。本机 headless profile 的 credentials 服务被禁用，默认 `deepseek-official` 路由无 key；用 `--patch` 临时 overlay 指向本地网关的 `workbuddy-global` 路由后跑通（只改本次进程，不动任何 DSH 配置文件）。
+
+```text
+$ dsh --profile headless --patch <临时 overlay> --json --approval-policy never \
+    "加载 agency-roster 技能，然后按它的指引：打开 references/divisions/engineering.md，找到 frontend-developer 的条目，读取 references/agents/engineering/frontend-developer.md。最后只输出一行：ROLE=... | DESC=..."
+```
+
+事件序列（`--json`，session-8f5d1c06-d22e-4c2c-956a-137dcb929b7d）：
+
+```text
+tool_call  skill  {"name":"agency-roster"}
+tool_call  grep   {"path":"~/.dsh/skills/agency-roster/references/divisions/engineering.md","pattern":"frontend-developer"}
+tool_call  read   {"file_path":"~/.dsh/skills/agency-roster/references/agents/engineering/frontend-developer.md","limit":30}
+final: ROLE=Frontend Developer Agent Personality | DESC=Expert frontend developer specializing in modern web technologies, React/Vue/Angular frameworks, UI implementation
+```
+
+结论：**全新会话 → 模型自动选择并加载 `agency-roster` → 读部门索引 → 读角色原文 → 正确作答**，整条链路已实测。用户手动输入 `/agency-roster` 走的是同一个技能加载入口，未单独逐字验证。
+
+## 4c. Linux 跨平台（WSL2 Ubuntu · 2026-12-17）
+
+WSL Ubuntu 原无 Node；下载 Node v24.16.0 linux-x64 后，在 `/mnt/c/.../dsh-agency-agents` 下运行（POSIX 路径语义）：
+
+```text
+$ node scripts/verify.mjs            -> verify: PASS — 104 checks
+$ node scripts/verify.mjs --layout   -> verify: PASS — 6 checks
+$ node scripts/install.mjs --scope user --dry-run   -> DRY-RUN files=320
+$ node scripts/install.mjs --scope user             -> OK -> /root/.dsh/skills/agency-roster (files=320)
+$ node scripts/install.mjs --uninstall --scope user -> removed
+$ node scripts/build.mjs --upstream .../work/tmp/agency-agents --out /tmp/agency-out --lock /tmp/agency-lock.json
+  -> build: OK  divisions=18 agents=283 strategyFiles=17
+```
+
+macOS 仍未实测。
+
+## 4d. DSH 版本与机制检查
+
+- 2026-12-17：本机 `dsh --version` = `0.3.0-rc.3`，与 v0.1.0 发布时一致；技能布局（`~/.dsh/skills/<name>/SKILL.md`）与热发现行为未变。
 
 ## 5. 上游检查
 

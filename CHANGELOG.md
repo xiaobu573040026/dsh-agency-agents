@@ -2,6 +2,74 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.1.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无对外行为变化：技能内容、文件布局、脚本行为与 v0.1.0 完全一致；仅补充验证记录与文档（PATCH）。
+
+### Added
+
+- `docs/VERIFICATION.md` 新增 4b（全新会话 headless 端到端）、4c（WSL2 Ubuntu 跨平台）、4d（DSH 版本检查）。
+  证据：headless 事件序列 `skill(agency-roster)` → `grep references/divisions/engineering.md` → `read references/agents/engineering/frontend-developer.md` → `ROLE=Frontend Developer Agent Personality`；WSL 下 `verify: PASS — 104 checks`、`install: OK ... (files=320)`、`build: OK divisions=18 agents=283 strategyFiles=17`。
+  原因：v0.1.0 的缺口表列了「全新会话 / 模型自动选择 / Linux 未实测」。
+  影响：缺口表对应行改为 ✅ 已实测；macOS 仍未实测。
+- `docs/TIMELINE.md` 追加 2026-12-17 目标第 1 轮的决定记录。
+
+### Changed
+
+- `package.json` version 0.1.0 → 0.1.1；README 版本 badge 与「当前版本」同步。
+  证据：`package.json`、`README.md`；`npm test` PASS 104。
+  原因：按 SemVer，仅文档/验证变化是 PATCH。
+  影响：技能内容不变，已安装用户无需重装。
+
+### Fixed
+
+（无）
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:30 | 目标第 1 轮：检查 DSH 版本与上游 | DSH 0.3.0-rc.3（未变）；上游 `sync: up to date dca2ec4`；`verify: PASS — 104 checks` |
+| 2026-12-17 09:31 | 用 `dsh --profile headless` 做全新会话端到端 | 首次失败 `MISSING_CREDENTIAL`（headless 禁用 credentials 服务、默认 deepseek-official 无 key） |
+| 2026-12-17 09:33 | 用 `--patch` 临时 overlay 指向本地网关 `workbuddy-global` 路由重跑 | 成功：skill → grep 索引 → read 角色 → 正确输出；session-8f5d1c06 |
+| 2026-12-17 09:36 | WSL2 Ubuntu 无 Node → 下载 Node 24.16.0 linux-x64 | verify 104 / layout 6 / install / uninstall / build 全通过 |
+
+### 回退机制
+
+- 三件套：tag `v0.1.1`、GitHub release、附件 `dsh-agency-agents-0.1.1.tgz`。
+- 回退到 v0.1.0：`git checkout v0.1.0 && node scripts/install.mjs --scope user`；或下载 v0.1.0 的 release 附件。技能内容两者相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check -> PASS（5 个脚本语法）
+npm test      -> PASS 104 checks
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- 用户手动输入 `/agency-roster` 未单独逐字验证（与 headless 自动加载同一入口）。
+- 无 UI，无截图。
 ## [0.1.0] - 2026-12-17
 
 ### 这一版改变了什么行为

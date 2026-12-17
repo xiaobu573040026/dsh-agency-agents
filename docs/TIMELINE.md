@@ -13,6 +13,16 @@
 | 2026-12-17 09:20 | 门禁脚本分三组：内容 / layout / selfcheck | `verify --layout` PASS 6；`verify --selfcheck` PASS 12，再加 2 脚本后 PASS 18 |
 | 2026-12-17 09:22 | sync-upstream 的 check-only 未克隆分支改用 `git ls-remote` | GitHub Actions 无 `.upstream` 时也能比较，不必先 clone 4 MB |
 
+## 目标第 1 轮（2026-12-17，v0.1.1）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:30 | 检查 DSH 版本、上游、门禁 | DSH 0.3.0-rc.3 未变；上游 dca2ec4 无更新；verify PASS 104 |
+| 09:31 | `dsh --profile headless` 全新会话端到端 | 首次 `MISSING_CREDENTIAL`：headless 禁用 credentials 服务，deepseek-official 无 key |
+| 09:33 | 临时 `--patch` overlay 指向本地网关 workbuddy-global 路由重跑 | 成功：skill(agency-roster) → grep 部门索引 → read 角色 → ROLE=Frontend Developer Agent Personality |
+| 09:36 | WSL2 Ubuntu 无 Node，下载 Node 24.16.0 linux-x64 后实测 | verify 104 / layout 6 / install / uninstall / build 全通过 |
+| 09:40 | 仅文档/验证变化，按 SemVer 发 PATCH v0.1.1 | 技能内容与 v0.1.0 相同 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

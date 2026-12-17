@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.1.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-104-brightgreen)](docs/VERIFICATION.md)
@@ -117,8 +117,8 @@ npm run sync:upstream    # clone/fetch 上游 -> 重建
 | 缺口 | 程度 | 说明 |
 |---|---|---|
 | 技能热加载 | ✅ 已实测 | 安装后本会话 catalog 立即出现 `agency-roster`，`skill` 工具加载成功（provider=filesystem，18 索引 / 283 角色文件）。 |
-| 全新会话手动调用 `/agency-roster` | ❌ 未实测 | 同一机制但未逐字验证；模型自动选择并完成「读索引 → 读角色」链路也未做端到端行为验证。 |
-| Windows 以外的系统未实测 | ❌ 未做 | 脚本只用 Node 内置模块，路径用 `node:path`；Linux/macOS 未跑过。 |
+| 全新会话端到端 | ✅ 已实测 | `dsh --profile headless` 新会话：模型自动加载 `agency-roster` → grep 部门索引 → read 角色文件 → 正确输出（见 `docs/VERIFICATION.md` 4b）。用户手输 `/agency-roster` 同一入口，未单独逐字验证。 |
+| Linux | ✅ 已实测 | WSL2 Ubuntu + Node 24.16.0：verify 104、layout 6、install / uninstall、build 全通过。macOS 未实测。 |
 | 角色内容质量 | ⚠️ 未审校 | 283 个角色原文照搬上游，个别内容有拼装痕迹（如 frontend-developer 混入 Editor Integration 段落），当参考可以，当权威不行。 |
 | 无 UI / 无插件 | ✅ 有意 | 本仓库是纯技能包，不做插件；做浏览/安装 UI 是另一个项目。 |
 
@@ -128,4 +128,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.1.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.1.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
