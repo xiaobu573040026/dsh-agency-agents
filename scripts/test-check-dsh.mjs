@@ -3,7 +3,7 @@
 // 用法：node scripts/test-check-dsh.mjs
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,7 +50,7 @@ try {
   r = run();
   check('rank400 exit 0', r.status === 0, r.status + ' ' + r.out.slice(0, 120));
   check('rank400 effectiveRoot=400', r.report && r.report.effectiveRoot && r.report.effectiveRoot.rank === 400, JSON.stringify(r.report && r.report.effectiveRoot));
-  check('rank400 报告 11 项检查', r.report && r.report.checks === 11 && r.report.failed === 0, JSON.stringify(r.report && { c: r.report.checks, f: r.report.failed }));
+  check('rank400 检查全通过', r.report && r.report.checks >= 11 && r.report.failed === 0, JSON.stringify(r.report && { c: r.report.checks, f: r.report.failed }));
 
   // 3. rank 500：user ~/.agents/skills（--agents-home 隔离）；rank 500 优先级最低，被 rank400 shadow
   installSkill(join(agentsHome, '.agents', 'skills'));
@@ -70,7 +70,18 @@ try {
   check('rank100 覆盖 200/400/500', r.report && r.report.effectiveRoot && r.report.effectiveRoot.rank === 100, JSON.stringify(r.report && r.report.effectiveRoot));
   check('rank100 shadowed 三项', r.report && r.report.shadowedRoots && r.report.shadowedRoots.map((x) => x.rank).join(',') === '200,400,500', JSON.stringify(r.report && r.report.shadowedRoots));
 
-  // 6. 新 DSH 版本 → exit 2
+  // 6. 篡改已安装文件 -> 内容一致性检查必须失败（证明该检查可证伪）
+  const tamper = join(projDir, '.dsh', 'skills', 'agency-roster', 'SKILL.md');
+  const origBuf = readFileSync(tamper);
+  const orig = origBuf.length;
+  writeFileSync(tamper, '# tampered\n');
+  r = run();
+  check('内容被篡改时 exit 1', r.status === 1, r.status + ' ' + r.out.slice(0, 120));
+  check('内容被篡改时报告逐字节失配', /逐字节一致/.test(r.out), r.out.slice(0, 200));
+  check('篡改后文件确实变小', statSync(tamper).size < orig, 'tampered');
+  writeFileSync(tamper, origBuf); // 恢复，避免污染后续场景
+
+  // 7. 新 DSH 版本 → exit 2
   r = run({ version: '9.9.9-test' });
   check('新 DSH 版本 exit 2', r.status === 2, r.status + ' ' + r.out.slice(0, 160));
   check('新版本提示含 NEW_DSH_VERSION', /NEW_DSH_VERSION/.test(r.out), r.out.slice(0, 160));

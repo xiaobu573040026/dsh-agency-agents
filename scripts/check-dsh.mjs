@@ -5,10 +5,11 @@
 // 检查生效的技能根：project .dsh/skills(100) > project .agents/skills(200) > user $DSH_HOME/skills(400) > user ~/.agents/skills(500)
 // 退出码：0 = 兼容；2 = 发现新 DSH 版本（需要重测）；1 = 检查失败。
 
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync, statSync } from 'node:fs';
 import os from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,6 +66,12 @@ function walk(dir) {
 
 const checks = [];
 function check(name, ok, detail) { checks.push({ name, ok: !!ok, detail: detail === undefined ? '' : String(detail) }); }
+function treeHash(dir) {
+  const h = createHash('sha256');
+  if (!existsSync(dir)) return '';
+  for (const f of walk(dir).sort()) { h.update(relative(dir, f)); h.update('\0'); h.update(readFileSync(f)); h.update('\0'); }
+  return h.digest('hex');
+}
 
 // 1. DSH 版本
 let dshVersion = '';
@@ -97,6 +104,8 @@ check('283 个角色文件', agentFiles === 283, agentFiles);
 let lockAgents = 0;
 try { lockAgents = JSON.parse(readFileSync(join(REPO_ROOT, 'upstream.lock.json'), 'utf8')).counts.agents; } catch { /* 忽略 */ }
 check('已安装角色数与 lock 一致', agentFiles === lockAgents && lockAgents > 0, agentFiles + ' vs ' + lockAgents);
+const repoSkillDir = join(REPO_ROOT, 'skills', SKILL_NAME);
+if (existsSync(repoSkillDir)) check('已安装技能与仓库源逐字节一致', treeHash(SKILL_DIR) === treeHash(repoSkillDir), treeHash(SKILL_DIR).slice(0, 12) + ' vs ' + treeHash(repoSkillDir).slice(0, 12));
 
 // 6. 目录里没有嵌套 SKILL.md（DSH 只认一层）
 const nested = walk(SKILL_DIR).filter((f) => f.endsWith('SKILL.md') && resolve(dirname(f)) !== resolve(SKILL_DIR));

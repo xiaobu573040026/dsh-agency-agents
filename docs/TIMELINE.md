@@ -210,6 +210,14 @@
 | 11:37 | 写 test-build-failures.mjs | 13 PASS（6 类坏上游被拒绝） |
 | 11:38 | 接入 CI | check 42 / test 148 |
 
+## 目标第 22 轮（2026-12-17，v0.16.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:40 | 安装/加载回归 | 树哈希一致；skill(agency-roster) 加载成功 |
+| 11:41 | check-dsh 第 12 项 | 已安装与仓库逐字节一致；12 checks PASS |
+| 11:42 | 篡改测试 | 首跑污染→修复→16 PASS（Windows + WSL） |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

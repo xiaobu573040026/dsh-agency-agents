@@ -1,7 +1,7 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.15.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.16.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
 [![tests](https://img.shields.io/badge/checks-148-brightgreen)](docs/VERIFICATION.md)
@@ -104,7 +104,7 @@ npm run selfcheck        # 只跑供应链门禁
 npm run sync:upstream    # clone/fetch 上游 -> 重建
 npm run check:dsh        # 兼容检查：dsh --version + 已安装技能布局（新 DSH 版本退出码 2）
 npm run test:install     # install.mjs 行为回归（临时目录，26 项，含全目录逐字节哈希对拍）
-npm run test:check-dsh   # check-dsh 行为回归（4 个技能根优先级 / 退出码，13 项）
+npm run test:check-dsh   # check-dsh 行为回归（4 个技能根优先级 / 退出码 / 篡改检测，16 项）
 npm run test:sync        # 上游同步机制回归（无变化 exit 0 / 有更新 exit 2 / 远端不可达 exit 1，5 项）
 npm run test:build       # build 幂等 + lock 中 283 个 sha256 与生成文件一致性（8 项，CI 自动浅克隆上游）
 npm run test:releases    # 交付模板 v2 一致性：tag 集合 == CHANGELOG 版本，每版四要素齐全（9 项 / 24 版本）
@@ -122,7 +122,7 @@ npm run test:build-fail  # build 失败路径：坏上游必须被拒绝且不�
 | 内容 | `npm test` | ✅ 121 项检查（283 个 sha256、18 个部门索引、扁平索引、路由表、5 项选角规则、链接可解析、无本机路径） |
 | 布局 | `npm run check:layout` | ✅ 6 项（唯一 SKILL.md、kebab-case、链接不越界） |
 | 供应链 | `npm run selfcheck` | ✅ 21 项（0 依赖、无安装脚本、仅 node: import） |
-| DSH 兼容 | `npm run check:dsh` | ✅ 11 项 · DSH 0.3.0-rc.3（版本、4 个技能根扫描/生效根、布局、18 索引、283 角色、与 lock 一致）；`npm run test:check-dsh` 13 项行为回归 |
+| DSH 兼容 | `npm run check:dsh` | ✅ 12 项 · DSH 0.3.0-rc.3（版本、4 个技能根扫描/生效根、布局、18 索引、283 角色、与 lock 一致、**已安装与仓库源逐字节一致**）；`npm run test:check-dsh` 16 项行为回归（含篡改检测） |
 | 安装行为 | `npm run test:install` | ✅ 25 项（dry-run、首次安装、幂等、改动备份、卸载、project scope、DSH_HOME、DSH_SKILLS_DIR） |
 
 完整输出见 `docs/VERIFICATION.md`。
@@ -145,4 +145,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.15.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.16.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

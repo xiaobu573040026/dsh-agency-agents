@@ -1,4 +1,4 @@
-# 验证记录（v0.15.0 · 2026-12-17）
+# 验证记录（v0.16.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -328,6 +328,23 @@ slug 冲突               -> 非0 + "slug 冲突"
 ```
 
 证据：`npm run test:build-fail` → 13 PASS；CI 双平台新增 `build failure-path tests` 步骤。
+
+## 4w. 已安装技能与仓库源一致性（v0.16.0 · 2026-12-17）
+
+本会话 `skill(agency-roster)` 实测加载成功（provider=filesystem，路径 `~/.dsh/skills/agency-roster`，内容含自动选角/路由表）。已安装目录与仓库源树哈希逐字节一致：
+
+```text
+src hash=786f8a7a323c8448562d0759842f2e44fa78577e78178b588d52e63be4f474c4
+dst hash=786f8a7a323c8448562d0759842f2e44fa78577e78178b588d52e63be4f474c4
+MATCH=true
+```
+
+固化为 `check-dsh.mjs` 第 12 项「已安装技能与仓库源逐字节一致」（仅在仓库源存在时检查）。`test-check-dsh.mjs` 加 3 项篡改测试：改安装目录的 SKILL.md 后 check-dsh 必须 exit 1 并报逐字节失配（证明该检查可证伪），测后恢复文件避免污染。
+
+```text
+check-dsh: PASS 12 checks（本机 Windows）
+test-check-dsh: PASS 16 checks（Windows 本机 + WSL2 Ubuntu + Node 24.16.0）
+```
 
 ## 5. 上游检查
 

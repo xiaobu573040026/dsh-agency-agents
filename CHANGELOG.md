@@ -2,6 +2,59 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.16.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+给 check-dsh 加第 12 项「已安装技能与仓库源逐字节一致」，并配 3 项篡改检测回归测试。技能内容不变。
+
+### Added
+
+- `check-dsh.mjs` 第 12 项：树哈希对比已安装技能目录与仓库 `skills/agency-roster`（仓库源存在时），检测陈旧/被篡改的安装。
+  证据：`node scripts/check-dsh.mjs` → `PASS — 12 checks`；实测 src/dst 树哈希同为 `786f8a7a…4c4`。
+  原因：check-dsh 此前只查数量/布局，装了旧版或被改过的文件照过。
+  影响：已安装技能与当前仓库不一致时，每轮兼容检查会报错。
+- `test-check-dsh.mjs` 加 3 项篡改检测（改 SKILL.md → exit 1 + 报逐字节失配 + 测后恢复），共 16 项。
+  证据：`npm run test:check-dsh` → 16 PASS；Windows 本机与 WSL2 Ubuntu + Node 24.16.0 均 PASS。
+  原因：证明新检查可证伪，并避免篡改文件污染后续 exit 2 场景（首跑踩坑：未恢复导致 2 failed，已修）。
+
+### Changed
+
+- `package.json` 0.15.0 → 0.16.0；README check:dsh 12 项、test:check-dsh 16 项、VERIFICATION 4w 同步。
+  证据：全部 9 套测试 PASS（check 42 / test 148 / install 26 / check-dsh 16 / sync 5 / build 8 / build-fail 13 / releases 9 / archive 4）。
+  原因：新增兼容检查项属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:40 | 目标第 22 轮：安装/加载回归 | 已安装与仓库树哈希一致；skill 加载成功 |
+| 2026-12-17 11:41 | check-dsh 加第 12 项 | 12 checks PASS |
+| 2026-12-17 11:42 | 篡改测试 | 首跑忘恢复污染 exit2 场景 → 修复 → 16 PASS（Windows + WSL） |
+
+### 回退机制
+
+- 三件套：tag `v0.16.0`、GitHub release、附件 `dsh-agency-agents-0.16.0.tgz`。
+- 回退到 v0.15.0：`git checkout v0.15.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check         -> PASS 42 checks
+npm test              -> PASS 148 checks
+npm run test:check-dsh -> PASS 16 checks
+npm run check:dsh     -> PASS 12 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.15.0] - 2026-12-17
 
 ### 这一版改变了什么行为
