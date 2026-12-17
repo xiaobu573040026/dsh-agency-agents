@@ -268,6 +268,13 @@
 | 12:50 | 核对仓库门面 | description 停在 v0.1.0；topics 空 |
 | 12:51 | 更新 description + 5 topics | gh repo view 确认 |
 
+## 目标第 30 轮（2026-12-17，v0.20.3）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 12:55 | 核对 ABOUT.md | 门禁 2 套、装载 🟡 落后 |
+| 12:56 | 更新 ABOUT.md | 10 套 + 三平台 ✅；门禁 PASS |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

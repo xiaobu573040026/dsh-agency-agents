@@ -2,6 +2,50 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.3] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：`ABOUT.md`（RELEASE.md 第 7 步）从过时的 2 套门禁/🟡 装载状态更新为 10 套门禁/三平台 ✅。技能内容不变。
+
+### Changed
+
+- `ABOUT.md`：门禁列表 2 → 10 套（含双平台 CI）；装载状态 🟡 → ✅（Windows/WSL/macOS + 全新会话 + 自动选角）；下一步补选角反向测试待配额项。
+  证据：文件已改；`npm run test:docs` → 11 PASS；`npm test` → 151 PASS。
+  原因：RELEASE.md 第 7 步此前未随版本更新，项目介绍落后于实际状态。
+  影响：ABOUT 门面与当前项目一致。
+- `package.json` 0.20.2 → 0.20.3；README/VERIFICATION 同步。
+  证据：上游 dca2ec4 未变。
+  原因：PATCH，文档修订。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:55 | 目标第 30 轮：核对 ABOUT.md | 门禁 2 套、装载 🟡，落后于实际 |
+| 2026-12-17 12:56 | 更新 ABOUT.md | 10 套门禁 + 三平台 ✅；门禁 PASS |
+
+### 回退机制
+
+- 三件套：tag `v0.20.3`、GitHub release、附件 `dsh-agency-agents-0.20.3.tgz`。
+- 回退到 v0.20.2：`git checkout v0.20.2`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test          -> PASS 151 checks
+npm run test:docs -> PASS 11 checks
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.20.2] - 2026-12-17
 
 ### 这一版改变了什么行为

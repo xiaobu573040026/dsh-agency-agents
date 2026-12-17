@@ -1,4 +1,4 @@
-# 验证记录（v0.20.2 · 2026-12-17）
+# 验证记录（v0.20.3 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -409,6 +409,10 @@ topics: dsh, dsh-skill, agency-agents, ai-agents, skills（原为空）
 ```
 
 验证：`gh repo view xiaobu573040026/dsh-agency-agents --json description,repositoryTopics`。
+
+## 4ae. ABOUT.md 状态同步（v0.20.3 · 2026-12-17）
+
+RELEASE.md 第 7 步要求的 `ABOUT.md` 此前落后：门禁只写 2 套（现 10 套双平台 CI）、装载实测标 🟡（实际已 Windows/WSL/macOS 三平台 ✅）。本轮更新为当前状态并补上剩余缺口（选角反向测试待配额重置）。
 
 ## 5. 上游检查
 
