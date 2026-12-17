@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // check-dsh.mjs — 每轮兼容检查：DSH 版本、技能目录布局、已安装技能是否可被 DSH 发现。
 // 用法：
-//   node scripts/check-dsh.mjs [--home <dshHome>] [--cwd <projectDir>] [--record]
+//   node scripts/check-dsh.mjs [--home <dshHome>] [--cwd <projectDir>] [--agents-home <dir>] [--record]
 // 检查生效的技能根：project .dsh/skills(100) > project .agents/skills(200) > user $DSH_HOME/skills(400) > user ~/.agents/skills(500)
 // 退出码：0 = 兼容；2 = 发现新 DSH 版本（需要重测）；1 = 检查失败。
 
@@ -25,7 +25,7 @@ const ROOTS = [
   { rank: 100, scope: 'project', path: join(PROJECT_CWD, '.dsh', 'skills') },
   { rank: 200, scope: 'project', path: join(PROJECT_CWD, '.agents', 'skills') },
   { rank: 400, scope: 'user', path: SKILLS_DIR },
-  { rank: 500, scope: 'user', path: join(os.homedir(), '.agents', 'skills') },
+  { rank: 500, scope: 'user', path: join(resolve(argValue('--agents-home', os.homedir())), '.agents', 'skills') },
 ];
 const presentRoots = ROOTS.filter((r) => existsSync(join(r.path, SKILL_NAME, 'SKILL.md')));
 const effectiveRoot = presentRoots.length ? presentRoots.slice().sort((a, b) => a.rank - b.rank)[0] : null;

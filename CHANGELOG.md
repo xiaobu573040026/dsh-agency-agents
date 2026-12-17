@@ -2,6 +2,59 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.11.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+为每轮兼容检查的核心工具 `check-dsh.mjs` 增加 13 项行为回归测试（四技能根优先级、shadow 报告、无技能根 exit 1、新 DSH 版本 exit 2），并修复 rank 500 路径不可隔离的问题；测试接入 CI 双平台。技能内容不变。
+
+### Added
+
+- `scripts/test-check-dsh.mjs`：13 项测试（临时目录隔离）：无技能根 exit 1、rank400/500/200/100 生效根与 shadowed 报告、新 DSH 版本 exit 2 与 NEW_DSH_VERSION 提示。
+  证据：`npm run test:check-dsh` → `test-check-dsh: PASS — 13 checks`；CI 增加 `check-dsh behavior tests` 步骤。
+  原因：check-dsh 是每轮兼容检查核心工具，却从未有自动化测试；rank 200/500 路径从未实测。
+  影响：兼容检查工具本身的正确性现在可证伪。
+- `check-dsh.mjs` 新增 `--agents-home <dir>` 参数：rank 500 路径从写死 `os.homedir()` 改为可覆盖。
+  证据：测试中 rank500 被正确识别为 shadowed；默认运行时报告不变（11 checks PASS）。
+
+### Changed
+
+- `package.json` version 0.10.2 → 0.11.0，新增 `test:check-dsh` 脚本；CI 双平台新增对应步骤；README/VERIFICATION 同步。
+  证据：`npm run check` → 27 checks（selfcheck 自动覆盖 8 个脚本）；`npm test` → 133 checks；`test:install` → 25；`test:check-dsh` → 13。
+  原因：新增测试机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:03 | 目标第 15 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿 |
+| 2026-12-17 11:04 | 写 test-check-dsh.mjs | 首跑 3 失败（断言方向写反：rank 数值小优先级高）→ 修正断言 |
+| 2026-12-17 11:05 | 13 项全 PASS + 接入 CI | check 27 / test 133 / test:install 25 / test:check-dsh 13 |
+
+### 回退机制
+
+- 三件套：tag `v0.11.0`、GitHub release、附件 `dsh-agency-agents-0.11.0.tgz`。
+- 回退到 v0.10.2：`git checkout v0.10.2`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check         -> PASS 27 checks
+npm test              -> PASS 133 checks
+npm run test:install  -> PASS 25 checks
+npm run test:check-dsh-> PASS 13 checks
+npm run check:dsh     -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑（文本存在性已由门禁覆盖）。
+- dsh 桌面客户端交互未实测。
 ## [0.10.2] - 2026-12-17
 
 ### 这一版改变了什么行为

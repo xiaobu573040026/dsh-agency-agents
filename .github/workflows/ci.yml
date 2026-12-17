@@ -26,3 +26,5 @@ jobs:
         run: npm test
       - name: Install script behavior tests
         run: npm run test:install
+      - name: check-dsh behavior tests
+        run: npm run test:check-dsh
