@@ -2,6 +2,56 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.15.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：为 `build.mjs` 的失败路径加 13 项回归测试（6 类坏上游必须被明确拒绝且不产出半截 skill），接入 CI。技能内容不变。
+
+### Added
+
+- `scripts/test-build-failures.mjs`（13 项）+ CI 步骤 `build failure-path tests`：缺 divisions.json（含不产出产物断言）、空 divisions、division 目录缺失、缺 frontmatter、slug 冲突、无 agent。
+  证据：`npm run test:build-fail` → 13 PASS。
+  原因：build 的 9 个 fail 分支此前只靠代码审查，无自动化；坏上游若被静默接受会产出错误 lock。
+  影响：上游数据结构损坏会被 build 明确拒绝，CI 可证伪。
+
+### Changed
+
+- `package.json` 0.14.2 → 0.15.0，新增 `test:build-fail`；README/VERIFICATION/CI 同步。
+  证据：`npm run check` → 42 checks；`npm test` → 148 checks；全部 9 套测试 PASS。
+  原因：新增测试机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:36 | 目标第 21 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿 |
+| 2026-12-17 11:37 | 写 test-build-failures.mjs | 13 PASS（6 类坏上游全被拒绝） |
+| 2026-12-17 11:38 | 接入 CI | check 42 / test 148 |
+
+### 回退机制
+
+- 三件套：tag `v0.15.0`、GitHub release、附件 `dsh-agency-agents-0.15.0.tgz`。
+- 回退到 v0.14.2：`git checkout v0.14.2`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check        -> PASS 42 checks
+npm test             -> PASS 148 checks
+npm run test:build-fail -> PASS 13 checks
+npm run check:dsh    -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.14.2] - 2026-12-17
 
 ### 这一版改变了什么行为

@@ -35,6 +35,8 @@ jobs:
         run: npm run test:sync
       - name: build idempotence + supply-chain hash tests
         run: npm run test:build
+      - name: build failure-path tests
+        run: npm run test:build-fail
       - name: release chain consistency tests
         run: npm run test:releases
       - name: archive byte/hash consistency tests

@@ -1,4 +1,4 @@
-# 验证记录（v0.14.2 · 2026-12-17）
+# 验证记录（v0.15.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -313,6 +313,21 @@ FAIL 全部 agent reference sha256 与 lock 一致 — 283 mismatched
 修复：新增 `.gitattributes`（`* text=auto eol=lf` 等），让 `git archive` 产出 LF 字节。验证：提交后 `git archive HEAD` 内 code-reviewer.md = 3076 字节 / CRLF 0 / sha 与 lock **match=true**。
 
 固化：`scripts/test-archive.mjs`（4 项）：真实 `git archive` 打临时包 → 解调 lock 中 283 角色文件逐一验 sha256 与字节数 + `.gitattributes` 声明检查。`npm run test:archive` → 4 PASS。
+
+## 4v. build 失败路径回归（v0.15.0 · 2026-12-17）
+
+`build.mjs` 有 9 个 fail 分支（坏上游拒绝），此前只测过正向。新增 `scripts/test-build-failures.mjs`（13 项），用临时假上游覆盖 6 类：
+
+```text
+缺 divisions.json       -> 非0 + "缺 divisions.json" + 不产出 SKILL.md
+空 divisions            -> 非0 + "没有 division"
+division 目录不存在      -> 非0 + "division 目录不存在"
+缺 frontmatter          -> 非0 + "缺 frontmatter"
+slug 冲突               -> 非0 + "slug 冲突"
+无 agent                -> 非0 + "没有扫到任何 agent"
+```
+
+证据：`npm run test:build-fail` → 13 PASS；CI 双平台新增 `build failure-path tests` 步骤。
 
 ## 5. 上游检查
 

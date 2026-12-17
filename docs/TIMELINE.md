@@ -202,6 +202,14 @@
 | 11:33 | .gitattributes | archive 3076 字节 / LF / sha match=true |
 | 11:34 | test-archive.mjs | 4 PASS；接入 CI |
 
+## 目标第 21 轮（2026-12-17，v0.15.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:36 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；全门禁绿 |
+| 11:37 | 写 test-build-failures.mjs | 13 PASS（6 类坏上游被拒绝） |
+| 11:38 | 接入 CI | check 42 / test 148 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
