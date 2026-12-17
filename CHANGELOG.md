@@ -2,6 +2,60 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.13.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：为供应链源头 `build.mjs` 加 8 项回归测试（幂等性 + lock 中 283 sha256 与生成文件逐一对上），接入 CI。技能内容不变。
+
+### Added
+
+- `scripts/test-build.mjs`（8 项）：首次 build 生成 18 部门 / 283 角色；lock schema 1；283 个 sha256 与生成文件一致；二次 build 树哈希与 lock 字节不变。
+  证据：`node scripts/test-build.mjs --upstream <本地克隆>` → 8 PASS；`--upstream <不存在>` 自动浅克隆 + checkout commit → 8 PASS。
+  原因：build 是供应链源头，lock 哈希全靠它；此前幂等性只靠人工观察，CI 抓不到回归。
+  影响：build 非幂等或 lock 哈希失真会被 CI 立即发现。
+- CI 双平台新增 `build idempotence + supply-chain hash tests` 步骤（无本地克隆时自动 clone 上游）。
+
+### Changed
+
+- `package.json` version 0.12.1 → 0.13.0，新增 `test:build`；README/VERIFICATION/CI 同步。
+  证据：`npm run check` → 33 checks；`npm test` → 139 checks；`test:install` 26 / `test:check-dsh` 13 / `test:sync` 5 / `test:build` 8 全 PASS。
+  原因：新增测试机制属于 MINOR。
+  影响：已安装技能内容不变，无需重装。
+
+### Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 11:19 | 目标第 18 轮状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；build 重跑无 diff（幂等） |
+| 2026-12-17 11:20 | 写 test-build.mjs | 首跑 OUT 路径写错（ENOENT）→ 修正为 skill 目录本身 → 8 PASS |
+| 2026-12-17 11:21 | 加自动克隆路径 + 接入 CI | 本地/自动克隆均 8 PASS；check 33 / test 139 |
+
+### 回退机制
+
+- 三件套：tag `v0.13.0`、GitHub release、附件 `dsh-agency-agents-0.13.0.tgz`。
+- 回退到 v0.12.1：`git checkout v0.12.1`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm run check      -> PASS 33 checks
+npm test           -> PASS 139 checks
+npm run test:install   -> PASS 26 checks
+npm run test:check-dsh -> PASS 13 checks
+npm run test:sync      -> PASS 5 checks
+npm run test:build     -> PASS 8 checks
+npm run check:dsh      -> PASS 11 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置（12-18 09:26）后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.12.1] - 2026-12-17
 
 ### 这一版改变了什么行为

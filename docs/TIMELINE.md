@@ -170,6 +170,14 @@
 | 11:16 | 加全目录哈希对拍 | 首跑缺 relative import → 补上 → 26 PASS |
 | 11:17 | WSL 验证 | WSL2 Ubuntu + Node 24.16.0 26 PASS |
 
+## 目标第 18 轮（2026-12-17，v0.13.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 11:19 | 状态检查 | DSH 0.3.0-rc.3；上游 dca2ec4；build 重跑无 diff |
+| 11:20 | 写 test-build.mjs | OUT 路径写错 → 修正 → 8 PASS |
+| 11:21 | 加自动克隆 + 接入 CI | 本地/克隆均 8 PASS；check 33 / test 139 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。
