@@ -2,6 +2,51 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.20.1] - 2026-12-17
+
+### 这一版改变了什么行为
+
+无技能行为变化：`docs/RELEASE.md` 发布流程第 2 步从「check + test」补全为与 CI 一致的 10 套门禁清单，并记录分批执行提示。技能内容不变。
+
+### Changed
+
+- `docs/RELEASE.md`：第 2 步改为「10 套门禁全绿」，新增「本地全量验证」节（10 套命令 + check-dsh + 两批执行提示）。
+  证据：本轮状态检查中 10 套串行两次触发执行器 120 秒上限（E1/E5 操作陷阱），分两批后全绿：`check 45 / test 151 / install 26 / check-dsh 16 / sync 5 / build 8 / build-fail 13 / releases 9 / archive 4 / docs 11`。
+  原因：发布文档落后于 CI 实践；不补会让下次发版者漏跑门禁。
+  影响：发版前验证清单与 CI 一致。
+- `package.json` 0.20.0 → 0.20.1；README/VERIFICATION 版本同步。
+  证据：`npm run test:docs` → 11 PASS；上游 dca2ec4 未变。
+  原因：PATCH，文档修订。
+  影响：技能内容不变，无需重装。
+
+### Added / Fixed / Removed / Deprecated / Security / Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 12:36 | 目标第 28 轮状态检查 | 上游 dca2ec4；10 套串行两次超时 |
+| 2026-12-17 12:38 | 分两批跑门禁 | 全部 PASS；RELEASE.md 第 2 步补全 |
+
+### 回退机制
+
+- 三件套：tag `v0.20.1`、GitHub release、附件 `dsh-agency-agents-0.20.1.tgz`。
+- 回退到 v0.20.0：`git checkout v0.20.0`（技能内容相同，无需重装）。
+
+### 验证
+
+```text
+npm test          -> PASS 151 checks
+npm run test:docs -> PASS 11 checks
+npm run check:dsh -> PASS 12 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- 「闲聊不选角」「路由未命中回退」模型行为待配额重置后补跑；文本存在性已由门禁覆盖。
+- dsh 桌面客户端交互未实测。
 ## [0.20.0] - 2026-12-17
 
 ### 这一版改变了什么行为

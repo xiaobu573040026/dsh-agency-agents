@@ -1,4 +1,4 @@
-# 验证记录（v0.20.0 · 2026-12-17）
+# 验证记录（v0.20.1 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -393,6 +393,10 @@ CI/upstream-watch 两个 workflow 文件此前从未被校验——若 YAML 步�
 ```text
 test-docs: PASS — 11 checks
 ```
+
+## 4ac. 发布流程文档对齐（v0.20.1 · 2026-12-17）
+
+`docs/RELEASE.md` 第 2 步此前只写 `npm run check + npm test`，而 CI 实际跑 10 套门禁；文档落后于实践。本轮补全「本地全量验证」清单（与 CI 一致的 10 套命令 + check-dsh），并记录实测陷阱：单次命令执行器 120 秒上限下 10 套串行会超时，分两批跑即可（非门禁失败）。
 
 ## 5. 上游检查
 

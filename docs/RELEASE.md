@@ -3,7 +3,7 @@
 | # | 动作 | 本仓库的落点 |
 |---|---|---|
 | 1 | 改代码 / 文档 | `scripts/`、`docs/`、`skills/`（由 build 生成，不手改） |
-| 2 | 跑全量验证 | `npm run check` + `npm test`（包含 layout/selfcheck）；输出摘进 CHANGELOG 与 `docs/VERIFICATION.md` |
+| 2 | 跑全量验证 | 10 套门禁全绿（见下方「本地全量验证」）；输出摘进 CHANGELOG 与 `docs/VERIFICATION.md` |
 | 3 | 写 CHANGELOG 该版 | `CHANGELOG.md`，每条四要素；7 个分类缺省写（无） |
 | 4 | 时间线回溯 | `docs/TIMELINE.md` |
 | 5 | 写回退步骤 | `CHANGELOG.md` 的「回退机制」节 |
@@ -14,6 +14,29 @@
 | 10 | commit + tag + release + 附件 | `node scripts/release.mjs --commit`（幂等：tag 存在复用、release 存在补传附件） |
 | 11 | 截图 | **本仓库没有 UI，不产生截图**（在 CHANGELOG 的缺口里写明） |
 | 12 | 回填交付记录 | `CHANGELOG.md` 的「交付记录」表 |
+
+## 本地全量验证（发版前必跑，与 CI 一致）
+
+```bash
+npm run check           # 供应链自检（自动覆盖 scripts/ 下全部 .mjs）
+npm test                # 内容 + 布局 + 供应链门禁
+npm run test:install    # 安装行为回归
+npm run test:check-dsh  # check-dsh 行为回归（4 根优先级 / 篡改检测）
+npm run test:sync       # 上游同步机制回归
+npm run test:build      # build 幂等 + lock sha256
+npm run test:build-fail # build 失败路径
+npm run test:releases   # 交付链一致性
+npm run test:archive    # 发布归档字节/hash 一致性
+npm run test:docs       # README 数字/链接/命令 + workflow 引用
+node scripts/check-dsh.mjs  # 兼容检查（新 DSH 版本退出码 2）
+```
+
+操作提示：10 套串行可能超过单次命令执行器的 120 秒上限（实测）。分两批跑即可，不是门禁失败：
+
+```text
+批次一：check / test / test:install / test:check-dsh / test:sync
+批次二：test:build / test:build-fail / test:releases / test:archive / test:docs
+```
 
 ## SemVer 判据（本仓库）
 
