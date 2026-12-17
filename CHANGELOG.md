@@ -2,6 +2,78 @@
 
 格式按 [Keep a Changelog](https://keepachangelog.com/zh-CN/2.0.0/)；版本号按 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-12-17
+
+### 这一版改变了什么行为
+
+新增 `npm run check:dsh`（`scripts/check-dsh.mjs`）：一条命令检查本机 DSH 版本、技能目录布局、已安装技能是否完整，并把实测过的 DSH 版本记录到 `docs/dsh-compat.json`；遇到未记录的新 DSH 版本时退出码 2，提醒重测。技能内容不变。
+
+### Added
+
+- `scripts/check-dsh.mjs`：10 项检查（`dsh --version`、技能根存在、`<skills>/<name>/SKILL.md` 一层结构、frontmatter name/description、18 部门索引、283 角色、与 `upstream.lock.json` 一致、无嵌套 SKILL.md），`--record` 写 `docs/dsh-compat.json`。
+  证据：`node scripts/check-dsh.mjs` → `check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3`（exit 0）；首次运行（无记录）→ `NEW_DSH_VERSION 0.3.0-rc.3`（exit 2）；`--record` 后 `docs/dsh-compat.json` 出现 `0.3.0-rc.3 / 2026-12-17 / result: pass`。
+  原因：目标要求「每轮检查 DSH 技能布局/加载机制是否有变化」，此前靠手敲命令，没有可执行件和版本记录。
+  影响：新 DSH 版本会被退出码 2 标出，提醒按 `docs/RELEASE.md` 重测；旧版本仍可用。
+- `docs/dsh-compat.json`：实测兼容的 DSH 版本表（schema 1，`tested[]`）。
+- `package.json` script `check:dsh`。
+
+### Changed
+
+- `package.json` version 0.1.1 → 0.2.0；README 版本、测试现状表（107 项、6 脚本、供应链 21 项）同步。
+  证据：`npm test` → `verify: PASS — 107 checks`（v0.1.1 为 104，新增脚本自检 3 项）。
+  原因：新增脚本属于 MINOR；selfcheck 会扫描 scripts 目录，所以总检查数 +3。
+  影响：旧安装不受影响。
+
+### Fixed
+
+- `check-dsh.mjs` 在 Windows 上不再触发 Node DEP0190 警告：改为 `cmd.exe /c dsh --version` 调用，不再用 `shell: true` + args。
+  证据：修复后运行无 DeprecationWarning 输出。
+  原因：`spawnSync('dsh', ['--version'], { shell: true })` 在 Node 24 上警告「args + shell 不转义」。
+  影响：只影响 Windows 上的调用方式，行为相同。
+
+### Removed
+
+（无）
+
+### Deprecated
+
+（无）
+
+### Security
+
+（无）
+
+### Performance
+
+（无）
+
+### 时间线
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 2026-12-17 09:35 | 目标第 2 轮：检查 DSH 版本、上游、门禁、CI | DSH 0.3.0-rc.3 未变；上游 dca2ec4 无更新；verify 104 PASS；GitHub Actions `ci` 两次运行（v0.1.0 / v0.1.1）均 success |
+| 2026-12-17 09:36 | 新增 `check-dsh.mjs`：把「每轮检查」做成一条命令 | 10 项 PASS；无记录时 exit 2 提醒新版本；`--record` 写 `docs/dsh-compat.json` |
+| 2026-12-17 09:38 | 修 Windows DEP0190 警告（shell:true + args） | 运行无警告 |
+| 2026-12-17 09:39 | WSL 复跑 verify | `verify: PASS — 107 checks` |
+
+### 回退机制
+
+- 三件套：tag `v0.2.0`、GitHub release、附件 `dsh-agency-agents-0.2.0.tgz`。
+- 回退到 v0.1.1：`git checkout v0.1.1 && node scripts/install.mjs --scope user`；技能内容相同。
+- 回退前检查：无 state.json，无状态兼容性问题。
+
+### 验证
+
+```text
+npm run check      -> PASS（6 个脚本语法）
+npm test           -> PASS 107 checks
+npm run check:dsh  -> PASS 10 checks · DSH 0.3.0-rc.3
+```
+
+### 已知缺口
+
+- macOS 未实测。
+- `check:dsh` 只检查文件布局与 frontmatter，不做模型侧加载（加载需 headless 端到端，见 `docs/VERIFICATION.md` 4b）。
 ## [0.1.1] - 2026-12-17
 
 ### 这一版改变了什么行为

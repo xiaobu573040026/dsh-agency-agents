@@ -23,6 +23,15 @@
 | 09:36 | WSL2 Ubuntu 无 Node，下载 Node 24.16.0 linux-x64 后实测 | verify 104 / layout 6 / install / uninstall / build 全通过 |
 | 09:40 | 仅文档/验证变化，按 SemVer 发 PATCH v0.1.1 | 技能内容与 v0.1.0 相同 |
 
+## 目标第 2 轮（2026-12-17，v0.2.0）
+
+| 🕐 时间 | 事件 | 结果 / 证据 |
+|---|---|---|
+| 09:35 | 检查 DSH 版本、上游、门禁、CI | 0.3.0-rc.3 未变；dca2ec4 无更新；verify 104；Actions ci 两次均 success |
+| 09:36 | 新增 `scripts/check-dsh.mjs` | 10 项 PASS；未记录版本 exit 2；`--record` 写 `docs/dsh-compat.json` |
+| 09:38 | 修 Windows DEP0190（shell:true + args） | 无警告 |
+| 09:39 | WSL 复跑 verify | PASS 107 |
+
 ## 决策记录
 
 - **D1：为什么不做插件。** 内容是纯 prompt 文档，无工具/UI/服务；DSH 插件虽能注册技能（本机 dsh-infinite-gen-5 的 workflow.js 先例），但只是把 SKILL.md 包一层，多了 npm/构建/版本维护面。

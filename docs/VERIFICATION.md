@@ -1,4 +1,4 @@
-# 验证记录（v0.1.1 · 2026-12-17）
+# 验证记录（v0.2.0 · 2026-12-17）
 
 环境：Windows 11，Node v24.16.0，DeepSeekRuntime 0.3.0-rc.3。
 
@@ -89,6 +89,17 @@ macOS 仍未实测。
 ## 4d. DSH 版本与机制检查
 
 - 2026-12-17：本机 `dsh --version` = `0.3.0-rc.3`，与 v0.1.0 发布时一致；技能布局（`~/.dsh/skills/<name>/SKILL.md`）与热发现行为未变。
+
+## 4e. DSH 兼容检查（v0.2.0 新增）
+
+```text
+$ node scripts/check-dsh.mjs --record
+check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
+$ node scripts/check-dsh.mjs
+check-dsh: PASS — 10 checks · DSH 0.3.0-rc.3
+```
+
+10 项：`dsh --version`、技能根存在、`<skills>/<name>/SKILL.md` 一层结构、frontmatter name/description、18 部门索引、283 角色、与 lock 一致、无嵌套 SKILL.md。`docs/dsh-compat.json` 记录 `0.3.0-rc.3 / 2026-12-17 / pass`；未记录的版本会以退出码 2 提示重测。
 
 ## 5. 上游检查
 

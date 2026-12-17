@@ -1,10 +1,10 @@
 # 🧩 dsh-agency-agents · Agency Agents 的 DSH 技能包
 
 [![ci](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaobu573040026/dsh-agency-agents/actions/workflows/ci.yml)
-[![version](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
-[![tests](https://img.shields.io/badge/checks-104-brightgreen)](docs/VERIFICATION.md)
+[![tests](https://img.shields.io/badge/checks-107-brightgreen)](docs/VERIFICATION.md)
 [![skills](https://img.shields.io/badge/skills-1-orange)](skills/agency-roster/SKILL.md)
 
 > 🎯 把 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) 的 283 个角色聚合成 **1 个 DSH 技能**，按需读取角色原文。
@@ -97,6 +97,7 @@ npm test                 # 内容 + 布局 + 供应链门禁
 npm run check:layout     # 只跑 DSH 布局门禁
 npm run selfcheck        # 只跑供应链门禁
 npm run sync:upstream    # clone/fetch 上游 -> 重建
+npm run check:dsh        # 兼容检查：dsh --version + 已安装技能布局（新 DSH 版本退出码 2）
 ```
 
 更新上游后按 `docs/RELEASE.md` 的 12 步发版。
@@ -105,10 +106,11 @@ npm run sync:upstream    # clone/fetch 上游 -> 重建
 
 | 门禁 | 命令 | 结果 |
 |---|---|---|
-| 语法 | `npm run check` | ✅ 5 个脚本 |
-| 内容 | `npm test` | ✅ 102 项检查（283 个 sha256、18 个索引、链接可解析、无本机路径） |
+| 语法 | `npm run check` | ✅ 6 个脚本 |
+| 内容 | `npm test` | ✅ 80 项检查（283 个 sha256、18 个索引、链接可解析、无本机路径） |
 | 布局 | `npm run check:layout` | ✅ 6 项（唯一 SKILL.md、kebab-case、链接不越界） |
-| 供应链 | `npm run selfcheck` | ✅ 18 项（0 依赖、无安装脚本、仅 node: import） |
+| 供应链 | `npm run selfcheck` | ✅ 21 项（0 依赖、无安装脚本、仅 node: import） |
+| DSH 兼容 | `npm run check:dsh` | ✅ 10 项 · DSH 0.3.0-rc.3（版本、布局、18 索引、283 角色、与 lock 一致） |
 
 完整输出见 `docs/VERIFICATION.md`。
 
@@ -118,7 +120,7 @@ npm run sync:upstream    # clone/fetch 上游 -> 重建
 |---|---|---|
 | 技能热加载 | ✅ 已实测 | 安装后本会话 catalog 立即出现 `agency-roster`，`skill` 工具加载成功（provider=filesystem，18 索引 / 283 角色文件）。 |
 | 全新会话端到端 | ✅ 已实测 | `dsh --profile headless` 新会话：模型自动加载 `agency-roster` → grep 部门索引 → read 角色文件 → 正确输出（见 `docs/VERIFICATION.md` 4b）。用户手输 `/agency-roster` 同一入口，未单独逐字验证。 |
-| Linux | ✅ 已实测 | WSL2 Ubuntu + Node 24.16.0：verify 104、layout 6、install / uninstall、build 全通过。macOS 未实测。 |
+| Linux | ✅ 已实测 | WSL2 Ubuntu + Node 24.16.0：verify 107（v0.2.0）、layout 6、install / uninstall、build 全通过。macOS 未实测。 |
 | 角色内容质量 | ⚠️ 未审校 | 283 个角色原文照搬上游，个别内容有拼装痕迹（如 frontend-developer 混入 Editor Integration 段落），当参考可以，当权威不行。 |
 | 无 UI / 无插件 | ✅ 有意 | 本仓库是纯技能包，不做插件；做浏览/安装 UI 是另一个项目。 |
 
@@ -128,4 +130,4 @@ MIT。上游内容 Copyright (c) 2025 AgentLand Contributors；DSH 适配层（�
 
 ## 📅 版本与变更
 
-当前 **v0.1.1**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
+当前 **v0.2.0**（2026-12-17）。见 [CHANGELOG.md](CHANGELOG.md)；设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)，上游同步见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "tested": [
+    {
+      "dshVersion": "0.3.0-rc.3",
+      "date": "2026-12-17",
+      "agents": 283,
+      "divisions": 18,
+      "checks": 10,
+      "result": "pass"
+    }
+  ],
+  "updatedAt": "2026-12-17T01:35:37.224Z"
+}
