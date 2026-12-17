@@ -297,7 +297,7 @@ CHANGELOG             -> 22 个版本段，回退机制/验证/时间线/已知�
 
 固化为 `scripts/test-releases.mjs`（9 项）：tag 集合 == CHANGELOG 版本集合、package 版本在顶部且有 tag、每版四要素齐全、附件命名可推导。
 
-注意：`actions/checkout@v5` 默认 `fetch-depth: 1` **不拉 tag**（本地 `git clone --depth 1` 会带 tag，模拟失真）。v0.14.0 的 CI 因此失败（`存在至少 1 个 tag — 0`）；已给 checkout 加 `fetch-depth: 0` 修复。
+注意：`actions/checkout@v5` 默认 `fetch-depth: 1` **不拉 tag**（本地 `git clone --depth 1` 会带 tag，模拟失真）。v0.14.0 的 CI 因此失败（`存在至少 1 个 tag — 0`，run 49967806178）；已给 checkout 加 `fetch-depth: 0` 修复，v0.14.1 的 run 49968025399 双平台（ubuntu-latest + macos-latest）均 success，门禁读到 24 个 tag。
 
 ## 5. 上游检查
 
